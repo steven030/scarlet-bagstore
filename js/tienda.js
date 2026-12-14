@@ -22,10 +22,35 @@
   const getJSON = u => fetch(u + '?v=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(u); return r.json() });
 
   /* ---------- carga ---------- */
+  /* Productos desde Supabase (si está configurado en data/store.json) */
+  async function fromSupabase(cfg) {
+    const base = cfg.url.replace(/\/+$/, '');
+    const bucket = cfg.bucket || 'fotos';
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 10000);
+    const r = await fetch(`${base}/rest/v1/${cfg.tabla || 'productos'}?select=*&order=orden.asc,id.asc`, { headers: { apikey: cfg.key }, signal: ctl.signal });
+    clearTimeout(t);
+    if (!r.ok) throw new Error('Supabase ' + r.status);
+    const arr = v => Array.isArray(v) ? v.filter(Boolean) : (v ? String(v).split(/[\n,]/).map(x => x.trim()).filter(Boolean) : []);
+    // una foto puede ser un enlace completo o solo el nombre del archivo en el bucket
+    const foto = f => /^https?:\/\//.test(f) ? f : `${base}/storage/v1/object/public/${bucket}/${String(f).split('/').map(encodeURIComponent).join('/')}`;
+    const num = v => v === null || v === undefined || v === '' ? null : Number(v);
+    return (await r.json()).map(f => ({
+      id: String(f.id), nombre: f.nombre || '', descripcion: f.descripcion || '', categoria: f.categoria || '',
+      precio: num(f.precio), precioAntes: num(f.precio_antes),
+      fotos: [...arr(f.fotos), ...arr(f.img)].map(foto),
+      colores: arr(f.colores), detalles: arr(f.detalles),
+      stock: num(f.stock), nuevo: !!f.nuevo, destacado: !!f.destacado, activo: f.activo !== false
+    }));
+  }
+
   async function init() {
     try {
-      const [s, p] = await Promise.all([getJSON('data/store.json'), getJSON('data/products.json')]);
-      S = s; P = (p.productos || []).filter(x => x.activo !== false);
+      S = await getJSON('data/store.json');
+      if (S.supabase && S.supabase.url && S.supabase.key) {
+        try { P = await fromSupabase(S.supabase) }
+        catch (e) { console.warn('No se pudo leer Supabase, uso data/products.json', e); P = (await getJSON('data/products.json')).productos || [] }
+      } else P = (await getJSON('data/products.json')).productos || [];
+      P = P.filter(x => x.activo !== false);
     } catch (e) {
       $('#grid').innerHTML = '<p class="empty">No pudimos cargar las carteras. Recarga la página en un momento.</p>';
       return;

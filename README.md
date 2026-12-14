@@ -26,6 +26,16 @@ Sitio estático publicado con GitHub Pages, sin servidor ni base de datos.
 
 El token solo se guarda en tu navegador. Cualquiera puede abrir `admin.html`, pero sin tu token no puede cambiar nada.
 
+## Productos en Supabase
+
+La tienda lee los productos de **Supabase** (tabla `productos`, fotos en el bucket público `fotos`).
+La conexión está en `data/store.json` → `supabase` (URL del proyecto y clave pública *publishable*, que solo permite leer).
+
+- Editar productos: Supabase → **Table Editor → productos**.
+- Fotos: súbelas al bucket **fotos** y en la columna `fotos` escribe solo el nombre del archivo (`{bandolera.jpg}`) o el enlace completo.
+- `activo = false` oculta un producto; `orden` define el orden en la tienda.
+- Si Supabase no responde, la tienda usa `data/products.json` como respaldo.
+
 ## Archivos
 
 | Archivo | Qué es |

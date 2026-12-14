@@ -109,6 +109,20 @@
 
   /* ---------- lista de productos ---------- */
   function paintList() {
+    const sb = data.store.supabase;
+    if (sb && sb.url) {
+      const ref = (sb.url.match(/https:\/\/([^.]+)\.supabase\.co/) || [])[1] || '';
+      $('#newP').hidden = true;
+      $('#pCount').textContent = 'Tus productos ahora están en Supabase';
+      $('#plist').innerHTML = `<div class="prow" style="grid-template-columns:1fr"><div>
+        <b>Los productos se editan en Supabase ♡</b>
+        <p class="meta" style="margin:6px 0 12px">Agrega, edita o elimina carteras en la tabla <b>${esc(sb.tabla || 'productos')}</b>, y sube las fotos al bucket <b>${esc(sb.bucket || 'fotos')}</b>. La tienda muestra los cambios al instante.</p>
+        <div class="acts" style="justify-content:flex-start">
+          <a class="btn" style="min-height:44px" href="https://supabase.com/dashboard/project/${encodeURIComponent(ref)}/editor" target="_blank" rel="noopener">Abrir tabla de productos ↗</a>
+          <a class="btn line" style="min-height:44px" href="https://supabase.com/dashboard/project/${encodeURIComponent(ref)}/storage/buckets" target="_blank" rel="noopener">Abrir fotos ↗</a>
+        </div></div></div>`;
+      return;
+    }
     const ps = data.productos;
     $('#pCount').textContent = ps.length + (ps.length === 1 ? ' producto' : ' productos') + ' · ' + ps.filter(p => p.activo !== false).length + ' visibles';
     $('#plist').innerHTML = ps.length ? ps.map((p, i) => `
