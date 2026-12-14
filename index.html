@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Pinyon+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tienda.css?v=202612141755">
+<link rel="stylesheet" href="css/tienda.css?v=202612141757">
 </head>
 <body>
 <p class="topbar" id="topbar">♡ Envíos y pagos fáciles ♡</p>
@@ -122,7 +122,8 @@
     <label class="field">Tu nombre<input id="fName" autocomplete="name" required></label>
     <label class="field">Sector<select id="fCity"></select></label>
     <label class="field">Zona o dirección<input id="fAddr" autocomplete="street-address" placeholder="Ej.: Piantini, calle y número…"></label>
-    <fieldset class="pay"><legend class="opt-label">Forma de pago</legend><div id="fPay" class="payopts"></div></fieldset>
+    <label class="field">Forma de pago<select id="fPay" required></select></label>
+    <p class="note paynote" id="payNote" hidden></p>
     <label class="field">Nota (opcional)<textarea id="fNote" placeholder="Horario de entrega, regalo…"></textarea></label>
     <p class="err" id="err" role="alert"></p>
     <button class="btn block" type="submit">Pedir por WhatsApp</button>
@@ -130,6 +131,6 @@
   </form>
 </aside>
 
-<script src="js/tienda.js?v=202612141755"></script>
+<script src="js/tienda.js?v=202612141757"></script>
 </body>
 </html>

@@ -84,15 +84,15 @@
     $('#txtContacto').innerHTML = (S.whatsapp ? 'WhatsApp +' + esc(S.whatsapp) : '') + (S.whatsapp && ig ? ' o ' : '') + (ig ? `<a href="${ig}" target="_blank" rel="noopener">@${esc(S.instagram)}</a>` : '');
     $('#fCity').innerHTML = (S.ciudades || []).map(c => `<option>${esc(c)}</option>`).join('');
     $('#fCity').closest('label').hidden = !(S.ciudades || []).length;
-    // formas de pago como tarjetas tocables (más fiable que una lista desplegable en celulares)
-    $('#fPay').innerHTML = (S.pagos || []).map((c, i) => {
-      const m = String(c).match(/^(.*?)\s*\((.+)\)\s*$/);   // "Título (detalle)"
-      return `<label class="payopt"><input type="radio" name="pago" value="${esc(c)}"${(S.pagos || []).length === 1 ? ' checked' : ''}>
-        <span><b>${esc(m ? m[1] : c)}</b>${m ? `<small>${esc(m[2])}</small>` : ''}</span></label>`;
-    }).join('');
-    const markPay = () => document.querySelectorAll('.payopt').forEach(l => l.classList.toggle('on', l.querySelector('input').checked));
-    $('#fPay').addEventListener('change', () => { markPay(); $('#err').textContent = '' });
-    markPay();
+    // forma de pago: lista desplegable con nombres cortos; la aclaración (entre paréntesis) se muestra debajo
+    const payParts = c => { const m = String(c).match(/^(.*?)\s*\((.+)\)\s*$/); return m ? [m[1], m[2]] : [String(c), ''] };
+    const pagos = S.pagos || [];
+    $('#fPay').innerHTML = (pagos.length > 1 ? '<option value="" disabled selected>Elige una forma de pago</option>' : '')
+      + pagos.map(c => `<option value="${esc(c)}">${esc(payParts(c)[0])}</option>`).join('');
+    const showPayNote = () => { const d = payParts($('#fPay').value)[1]; $('#payNote').textContent = d ? 'ⓘ ' + d.charAt(0).toUpperCase() + d.slice(1) + '.' : ''; $('#payNote').hidden = !d };
+    $('#fPay').addEventListener('change', () => { showPayNote(); $('#err').textContent = '' });
+    $('#fPay').closest('label').hidden = !pagos.length;
+    showPayNote();
     $('#faqList').innerHTML = (S.faq || []).map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('');
     $('#ayuda').hidden = !(S.faq || []).length;
     const n = P.length; $('#modelos').textContent = n + (n === 1 ? ' modelo' : ' modelos') + ' · stock limitado';
@@ -297,13 +297,13 @@
     e.preventDefault();
     const name = $('#fName').value.trim(), city = $('#fCity').value, addr = $('#fAddr').value.trim();
     if (!name) { $('#err').textContent = 'Escribe tu nombre.'; $('#fName').focus(); return }
-    const pago = document.querySelector('input[name="pago"]:checked');
-    if ((S.pagos || []).length && !pago) { $('#err').textContent = 'Elige una forma de pago.'; document.querySelector('input[name="pago"]').focus(); return }
+    const pago = $('#fPay').value;
+    if ((S.pagos || []).length && !pago) { $('#err').textContent = 'Elige una forma de pago.'; $('#fPay').focus(); return }
     if (!S.whatsapp) { $('#err').textContent = 'La tienda todavía no configuró su WhatsApp. Escríbenos por Instagram.'; return }
     $('#err').textContent = '';
     const lines = bag.map(l => { const p = P.find(x => x.id === l.id); return `• ${p.nombre}${l.color ? ' (' + l.color + ')' : ''} x${l.qty}${hasPrice(p) ? ' — ' + money(p.precio * l.qty) : ''}` });
     const note = $('#fNote').value.trim();
-    const msg = `¡Hola ${S.nombre || 'Scarlet'}! ♡ Quiero hacer un pedido:\n\n${lines.join('\n')}\n\nTotal: ${totalText()}\nNombre: ${name}\nEntrega: ${[city, addr].filter(Boolean).join(', ')}\nPago: ${pago ? pago.value : '-'}` + (note ? `\nNota: ${note}` : '');
+    const msg = `¡Hola ${S.nombre || 'Scarlet'}! ♡ Quiero hacer un pedido:\n\n${lines.join('\n')}\n\nTotal: ${totalText()}\nNombre: ${name}\nEntrega: ${[city, addr].filter(Boolean).join(', ')}\nPago: ${pago || '-'}` + (note ? `\nNota: ${note}` : '');
     const url = 'https://wa.me/' + String(S.whatsapp).replace(/\D/g, '') + '?text=' + encodeURIComponent(msg);
     const touch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
     if (touch) { location.href = url; return }                // celular: abre la app de WhatsApp
