@@ -179,6 +179,12 @@
 
   /* ---------- ficha ---------- */
   const fd = $('#ficha'); let cur = null, curColor = '', curQty = 1;
+  if (typeof fd.showModal !== 'function') {          // Safari antiguo sin <dialog>
+    fd.showModal = () => { fd.setAttribute('open', ''); fd.classList.add('dlg-fb'); document.body.style.overflow = 'hidden' };
+    fd.close = () => { if (!fd.hasAttribute('open')) return; fd.removeAttribute('open'); fd.classList.remove('dlg-fb'); document.body.style.overflow = ''; fd.dispatchEvent(new Event('close')) };
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') fd.close() });
+  }
+  const isOpen = () => fd.hasAttribute('open');
   function maxFor(p, color) { if (typeof p.stock !== 'number') return 99; return Math.max(0, p.stock - inBag(p.id)) }
   function openFicha(id) {
     const p = P.find(x => x.id === id); if (!p) return;
@@ -196,7 +202,7 @@
     $('#fColorsBox').hidden = !cs.length;
     $('#fColors').innerHTML = cs.map((c, i) => `<button class="chip" type="button" role="radio" aria-checked="${i === 0}" aria-pressed="${i === 0}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
     paintQty();
-    if (!fd.open) fd.showModal();
+    if (!isOpen()) fd.showModal();
     history.replaceState(null, '', '#producto-' + p.id);
   }
   function showPhoto(i) {
@@ -288,7 +294,11 @@
     const lines = bag.map(l => { const p = P.find(x => x.id === l.id); return `• ${p.nombre}${l.color ? ' (' + l.color + ')' : ''} x${l.qty}${hasPrice(p) ? ' — ' + money(p.precio * l.qty) : ''}` });
     const note = $('#fNote').value.trim();
     const msg = `¡Hola ${S.nombre || 'Scarlet'}! ♡ Quiero hacer un pedido:\n\n${lines.join('\n')}\n\nTotal: ${totalText()}\nNombre: ${name}\nEntrega: ${[city, addr].filter(Boolean).join(', ')}\nPago: ${$('#fPay').value}` + (note ? `\nNota: ${note}` : '');
-    window.open('https://wa.me/' + String(S.whatsapp).replace(/\D/g, '') + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+    const url = 'https://wa.me/' + String(S.whatsapp).replace(/\D/g, '') + '?text=' + encodeURIComponent(msg);
+    const touch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+    if (touch) { location.href = url; return }                // celular: abre la app de WhatsApp
+    const w = window.open(url, '_blank');                     // computadora: WhatsApp Web en otra pestaña
+    if (w) w.opener = null; else location.href = url;         // si el navegador bloquea la pestaña
   });
 
   // si una foto no carga, se muestra un fondo rosa con corazón en vez del ícono roto

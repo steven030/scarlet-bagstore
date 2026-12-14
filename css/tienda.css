@@ -179,3 +179,63 @@ dialog.ficha[open]{animation:rise .25s ease-out}
 .faq summary{min-height:64px;padding:8px 0}
 .faq details[open] summary{border-bottom:2px dashed var(--blush);margin-bottom:14px}
 .faq details p{margin:0 0 20px;line-height:1.75;white-space:pre-line}
+
+/* ===== compatibilidad y adaptación a pantallas (iPhone, Android, Windows, Mac) ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+.wrap{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+/* la fila de filtros ya no ensancha la página en celulares */
+.filters{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.chips{max-width:100%;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.chip{scroll-snap-align:start}
+@media(max-width:600px){.filters{grid-template-columns:minmax(0,1fr)}}
+/* iOS no hace zoom al escribir si el texto mide 16px o más */
+.search input,.sort select{font-size:16px}
+.head{-webkit-backdrop-filter:blur(8px)}
+/* efectos de cursor solo en equipos con mouse; en pantallas táctiles no quedan "pegados" */
+.card:hover{transform:none;box-shadow:0 8px 24px rgb(214 51 108/.08)}
+.card:hover .ph img.alt{opacity:0}
+@media (hover:hover) and (pointer:fine){
+  .card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgb(214 51 108/.14)}
+  .card:hover .ph img.alt{opacity:1}
+}
+/* bolsa y ficha: alto real de la pantalla en móviles y respeto del "notch" */
+.drawer{height:100%;height:100dvh;overscroll-behavior:contain;padding-bottom:env(safe-area-inset-bottom)}
+dialog.ficha{overflow-y:auto;overscroll-behavior:contain;max-height:calc(100% - 24px);max-height:calc(100dvh - 24px)}
+.toast{bottom:calc(24px + env(safe-area-inset-bottom))}
+@media(max-width:600px){
+  dialog.ficha{width:100%;max-width:100%;max-height:92dvh;margin:auto 0 0;border-radius:28px 28px 0 0}
+  .ficha-in{padding:16px 16px calc(20px + env(safe-area-inset-bottom));gap:16px}
+  .ficha-txt h2{font-size:26px}
+  .gal-main{aspect-ratio:1/1}
+}
+/* teléfonos en horizontal */
+@media(max-height:500px) and (orientation:landscape){
+  .head{position:static}
+  dialog.ficha{max-height:calc(100dvh - 12px)}
+  .gal-main{aspect-ratio:auto;height:70dvh}
+}
+/* pantallas muy pequeñas (iPhone SE, Android compactos) */
+@media(max-width:360px){
+  .logo .script{font-size:34px}
+  .bagbtn{padding:0 12px}
+  .hero{padding:24px 16px}
+  .hero h1{font-size:34px}
+  .grid{gap:8px}
+  .card .btn{font-size:12px}
+}
+/* navegadores sin aspect-ratio (Safari 14 y anteriores) */
+@supports not (aspect-ratio:1/1){
+  .ph{height:0;padding-top:125%}
+  .gal-main{position:relative;height:0;padding-top:125%}
+  .gal-main img{position:absolute;inset:0}
+  .hero-img img{height:auto}
+}
+/* navegadores sin <dialog> (Safari 15.3 y anteriores) */
+dialog.dlg-fb{position:fixed;top:0;bottom:0;left:0;right:0;margin:auto;z-index:60;display:block;box-shadow:0 0 0 100vmax rgb(61 37 48/.45)}
+/* cabecera compacta: logo y bolsa en la misma línea */
+@media(max-width:1020px){.navlinks{display:none}.search{flex:1 1 200px}}
+@media(max-width:760px){.search{order:3;flex:1 1 100%}}
+@media(max-width:440px){.logo small{display:none}.topbar{font-size:12px;padding:6px 12px}.head .wrap{min-height:64px;gap:8px 12px}}
+/* en celulares el aviso aparece arriba para no tapar botones */
+@media(max-width:600px){.toast{bottom:auto;top:calc(12px + env(safe-area-inset-top))}}
