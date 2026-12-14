@@ -173,3 +173,9 @@ dialog.ficha[open]{animation:rise .25s ease-out}
   .badges{left:6px;top:6px}.badge{font-size:11px;padding:3px 8px}
   .filters{flex-direction:column;align-items:stretch}
 }
+
+/* preguntas frecuentes: más aire */
+.faq details{padding:0 24px}
+.faq summary{min-height:64px;padding:8px 0}
+.faq details[open] summary{border-bottom:2px dashed var(--blush);margin-bottom:14px}
+.faq details p{margin:0 0 20px;line-height:1.75;white-space:pre-line}
