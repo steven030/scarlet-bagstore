@@ -117,7 +117,11 @@
     paintChips(); paintGrid();
   });
   $('#sort').addEventListener('change', e => { ui.sort = e.target.value; paintGrid() });
-  let qT; $('#q').addEventListener('input', e => { clearTimeout(qT); qT = setTimeout(() => { ui.q = e.target.value.trim(); paintGrid(); if (ui.q) document.getElementById('carteras').scrollIntoView({ behavior: 'smooth' }) }, 200) });
+  // atajo oculto: escribir «admin» en el buscador abre el panel de administración
+  const goAdmin = () => { $('#q').value = ''; location.href = 'admin.html' };
+  let aT; $('#q').addEventListener('input', e => { clearTimeout(aT); if (e.target.value.trim().toLowerCase() === 'admin') aT = setTimeout(goAdmin, 600) });
+  $('#q').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.value.trim().toLowerCase() === 'admin') { e.preventDefault(); goAdmin() } });
+  let qT; $('#q').addEventListener('input', e => { clearTimeout(qT); qT = setTimeout(() => { ui.q = e.target.value.trim(); if (ui.q.toLowerCase() === 'admin') return; paintGrid(); if (ui.q) document.getElementById('carteras').scrollIntoView({ behavior: 'smooth' }) }, 200) });
 
   const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   function visible() {
