@@ -32,7 +32,18 @@
     if (!r.ok) throw new Error('Supabase ' + r.status);
     const arr = v => Array.isArray(v) ? v.filter(Boolean) : (v ? String(v).split(/[\n,]/).map(x => x.trim()).filter(Boolean) : []);
     // una foto puede ser un enlace completo o solo el nombre del archivo en el bucket
-    const foto = f => /^https?:\/\//.test(f) ? f : `${base}/storage/v1/object/public/${bucket}/${String(f).split('/').map(encodeURIComponent).join('/')}`;
+    const foto = raw => {
+      let f = String(raw).trim().replace(/^["']|["']$/g, '');
+      // enlace de página de GitHub (…/blob/…) → enlace directo a la imagen
+      const gh = f.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/(?:blob|raw)\/(.+)$/);
+      if (gh) return `https://raw.githubusercontent.com/${gh[1]}/${gh[2]}/${gh[3].split('?')[0]}`;
+      // enlace de Supabase que no es público (…/object/sign/… o /authenticated/) → público
+      f = f.replace(/\/storage\/v1\/object\/(sign|authenticated)\/([^?]+).*$/, '/storage/v1/object/public/$2');
+      if (/^https?:\/\//.test(f)) return f;
+      if (/^(img|\.\/img)\//.test(f)) return f.replace(/^\.\//, '');           // foto guardada en la web
+      f = f.replace(new RegExp('^/?(' + bucket + '/)?'), '');                       // "fotos/x.jpg" → "x.jpg"
+      return `${base}/storage/v1/object/public/${bucket}/${f.split('/').map(encodeURIComponent).join('/')}`;
+    };
     const num = v => v === null || v === undefined || v === '' ? null : Number(v);
     return (await r.json()).map(f => ({
       id: String(f.id), nombre: f.nombre || '', descripcion: f.descripcion || '', categoria: f.categoria || '',
@@ -279,6 +290,14 @@
     const msg = `¡Hola ${S.nombre || 'Scarlet'}! ♡ Quiero hacer un pedido:\n\n${lines.join('\n')}\n\nTotal: ${totalText()}\nNombre: ${name}\nEntrega: ${[city, addr].filter(Boolean).join(', ')}\nPago: ${$('#fPay').value}` + (note ? `\nNota: ${note}` : '');
     window.open('https://wa.me/' + String(S.whatsapp).replace(/\D/g, '') + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
   });
+
+  // si una foto no carga, se muestra un fondo rosa con corazón en vez del ícono roto
+  document.addEventListener('error', e => {
+    const img = e.target;
+    if (img.tagName !== 'IMG' || img.dataset.failed) return;
+    img.dataset.failed = '1'; console.warn('No cargó la foto:', img.src);
+    img.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 50'%3E%3Crect width='40' height='50' fill='%23ffe4ec'/%3E%3Cpath d='M20 32s-7-4.4-9-8.4C9.6 20.5 11.5 17 14.8 17c2 0 3.6 1.2 4.4 2.6h1.6c.8-1.4 2.4-2.6 4.4-2.6 3.3 0 5.2 3.5 3.8 6.6-2 4-9 8.4-9 8.4z' fill='%23f9c9d6'/%3E%3C/svg%3E";
+  }, true);
 
   addEventListener('scroll', () => $('#head').classList.toggle('scrolled', scrollY > 10), { passive: true });
   init();
