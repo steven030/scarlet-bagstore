@@ -122,7 +122,7 @@
     <label class="field">Tu nombre<input id="fName" autocomplete="name" required></label>
     <label class="field">Sector<select id="fCity"></select></label>
     <label class="field">Zona o dirección<input id="fAddr" autocomplete="street-address" placeholder="Ej.: Piantini, calle y número…"></label>
-    <label class="field">Forma de pago<select id="fPay"></select></label>
+    <fieldset class="pay"><legend class="opt-label">Forma de pago</legend><div id="fPay" class="payopts"></div></fieldset>
     <label class="field">Nota (opcional)<textarea id="fNote" placeholder="Horario de entrega, regalo…"></textarea></label>
     <p class="err" id="err" role="alert"></p>
     <button class="btn block" type="submit">Pedir por WhatsApp</button>

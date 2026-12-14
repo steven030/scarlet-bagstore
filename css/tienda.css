@@ -239,3 +239,15 @@ dialog.dlg-fb{position:fixed;top:0;bottom:0;left:0;right:0;margin:auto;z-index:6
 @media(max-width:440px){.logo small{display:none}.topbar{font-size:12px;padding:6px 12px}.head .wrap{min-height:64px;gap:8px 12px}}
 /* en celulares el aviso aparece arriba para no tapar botones */
 @media(max-width:600px){.toast{bottom:auto;top:calc(12px + env(safe-area-inset-top))}}
+
+/* formas de pago como tarjetas */
+.pay{border:0;margin:0;padding:0;min-width:0}
+.pay legend{padding:0;margin-bottom:6px;font-size:14px}
+.payopts{display:grid;gap:8px}
+.payopt{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:2px solid var(--pink);border-radius:14px;background:#fff;cursor:pointer;transition:border-color .15s,background .15s}
+.payopt input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--rose)}
+.payopt span{display:grid;gap:2px}
+.payopt b{font-weight:800}
+.payopt small{font-size:13px;color:var(--mute);line-height:1.4}
+.payopt.on{border-color:var(--rose);background:var(--blush)}
+.payopt:focus-within{outline:3px solid var(--rose);outline-offset:2px}
