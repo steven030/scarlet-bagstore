@@ -125,19 +125,20 @@ dialog.ed::backdrop{background:rgb(61 37 48/.45)}
     <p class="muted">Lo que escribas aquí aparece en la página.</p>
     <form class="form" id="storeForm" style="margin-top:16px">
       <div class="g2">
-        <label class="field">WhatsApp para pedidos<input id="sWhatsapp" inputmode="numeric" placeholder="59171234567"><span class="hint">Con código de país (591), sin + ni espacios.</span></label>
+        <label class="field">WhatsApp para pedidos<input id="sWhatsapp" inputmode="numeric" placeholder="18091234567"><span class="hint">Con el 1 delante (1 + 809, 829 u 849 + número), sin + ni espacios.</span></label>
         <label class="field">Instagram (sin @)<input id="sInstagram"></label>
       </div>
       <div class="g2">
         <label class="field">Nombre de la tienda<input id="sNombre"></label>
         <label class="field">Frase<input id="sSlogan"></label>
+        <label class="field">Moneda<input id="sMoneda" placeholder="RD$"></label>
       </div>
       <label class="field">Texto de la portada<input id="sHeroTexto"></label>
       <label class="field">Franja rosa de arriba<input id="sBarraSuperior"></label>
       <label class="field">Texto de envíos<textarea id="sEnvios"></textarea></label>
       <div class="g2">
         <label class="field">Formas de pago<textarea id="sPagos" rows="4"></textarea><span class="hint">Una por línea.</span></label>
-        <label class="field">Ciudades de entrega<textarea id="sCiudades" rows="4"></textarea><span class="hint">Una por línea.</span></label>
+        <label class="field">Sectores o zonas de entrega<textarea id="sCiudades" rows="4"></textarea><span class="hint">Una por línea.</span></label>
         <label class="field">Categorías<textarea id="sCategorias" rows="4"></textarea><span class="hint">Una por línea. Ordenan los filtros de la tienda.</span></label>
       </div>
       <div class="field">Preguntas frecuentes
@@ -164,8 +165,8 @@ dialog.ed::backdrop{background:rgb(61 37 48/.45)}
       <label class="field">Nombre *<input id="eNombre" required maxlength="80"></label>
       <div class="g2">
         <label class="field">Categoría<input id="eCategoria" list="catList" placeholder="Ej.: Bandoleras"><datalist id="catList"></datalist></label>
-        <label class="field">Precio (Bs.)<input id="ePrecio" type="number" min="0" step="0.5" inputmode="decimal" placeholder="Vacío = «Consultar precio»"></label>
-        <label class="field">Precio antes (Bs.)<input id="ePrecioAntes" type="number" min="0" step="0.5" inputmode="decimal" placeholder="Solo si está en oferta"></label>
+        <label class="field">Precio<input id="ePrecio" type="number" min="0" step="0.5" inputmode="decimal" placeholder="Vacío = «Consultar precio»"></label>
+        <label class="field">Precio antes<input id="ePrecioAntes" type="number" min="0" step="0.5" inputmode="decimal" placeholder="Solo si está en oferta"></label>
         <label class="field">Stock<input id="eStock" type="number" min="0" step="1" inputmode="numeric" placeholder="Vacío = sin control"><span class="hint">0 = aparece como agotado.</span></label>
       </div>
       <label class="field">Descripción corta<textarea id="eDescripcion" maxlength="300"></textarea></label>

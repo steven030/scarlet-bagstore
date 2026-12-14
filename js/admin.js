@@ -4,7 +4,7 @@
   'use strict';
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const money = n => 'Bs. ' + Number(n).toLocaleString('es-BO', { maximumFractionDigits: 2 });
+  const money = n => ((data && data.store.moneda) || 'RD$') + ' ' + Number(n).toLocaleString('es-DO', { maximumFractionDigits: 2 });
   const lines = s => String(s || '').split('\n').map(x => x.trim()).filter(Boolean);
   const KEY = 'scarlet-admin';
 
@@ -240,7 +240,7 @@
   ed.addEventListener('cancel', e => { e.preventDefault(); cancelEditor() });
 
   /* ---------- datos de la tienda ---------- */
-  const SF = ['nombre', 'slogan', 'heroTexto', 'whatsapp', 'instagram', 'barraSuperior', 'envios'];
+  const SF = ['nombre', 'slogan', 'heroTexto', 'moneda', 'whatsapp', 'instagram', 'barraSuperior', 'envios'];
   const SL = ['pagos', 'ciudades', 'categorias'];
   const cap = s => s[0].toUpperCase() + s.slice(1);
   function paintStoreForm() {

@@ -2,16 +2,39 @@
   "nombre": "Scarlet Bag Store",
   "slogan": "Glamour en cada detalle",
   "heroTexto": "Carteras lindas para tu día a día, elegidas con mucho cariño para ti.",
+  "moneda": "RD$",
   "whatsapp": "",
   "instagram": "scarlet_bagstore",
-  "barraSuperior": "Envíos a toda Bolivia · Pago con QR o transferencia",
-  "envios": "Hacemos envíos a toda Bolivia. Coordinamos el costo y la entrega por WhatsApp.",
-  "pagos": ["QR", "Transferencia bancaria", "Pago contra entrega"],
-  "ciudades": ["La Paz", "El Alto", "Cochabamba", "Santa Cruz", "Otra ciudad"],
-  "categorias": ["Bandoleras", "Bolsos de mano", "Para el hombro"],
+  "barraSuperior": "Santo Domingo, República Dominicana · Pago contra entrega o transferencia",
+  "envios": "Estamos en Santo Domingo. Coordinamos la entrega y su costo por WhatsApp.",
+  "pagos": [
+    "Pago contra entrega",
+    "Transferencia bancaria (enviamos tu pedido al recibir el pago)"
+  ],
+  "ciudades": [
+    "Distrito Nacional",
+    "Santo Domingo Este",
+    "Santo Domingo Norte",
+    "Santo Domingo Oeste",
+    "Otra provincia"
+  ],
+  "categorias": [
+    "Bandoleras",
+    "Bolsos de mano",
+    "Para el hombro"
+  ],
   "faq": [
-    { "q": "¿Cómo hago mi pedido?", "a": "Agrega tus carteras a la bolsa, completa tus datos y presiona «Pedir por WhatsApp». Se abrirá un mensaje con tu pedido listo para enviar y te confirmamos la disponibilidad." },
-    { "q": "¿Cómo puedo pagar?", "a": "Aceptamos QR, transferencia bancaria y pago contra entrega. Elige la opción al hacer tu pedido." },
-    { "q": "¿Puedo ver más fotos de una cartera?", "a": "Sí. Escríbenos por WhatsApp o Instagram y te mandamos fotos y videos del modelo que te guste." }
+    {
+      "q": "¿Cómo hago mi pedido?",
+      "a": "Agrega tus carteras a la bolsa, completa tus datos y presiona «Pedir por WhatsApp». Se abrirá un mensaje con tu pedido listo para enviar y te confirmamos la disponibilidad."
+    },
+    {
+      "q": "¿Cómo puedo pagar?",
+      "a": "Puedes pagar contra entrega, al recibir tu cartera, o por transferencia bancaria. Si eliges transferencia, enviamos tu pedido en cuanto recibimos el pago."
+    },
+    {
+      "q": "¿Puedo ver más fotos de una cartera?",
+      "a": "Sí. Escríbenos por WhatsApp o Instagram y te mandamos fotos y videos del modelo que te guste."
+    }
   ]
 }

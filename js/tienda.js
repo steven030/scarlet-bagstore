@@ -3,7 +3,7 @@
   'use strict';
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const money = n => 'Bs. ' + Number(n).toLocaleString('es-BO', { maximumFractionDigits: 2 });
+  const money = n => (S.moneda || 'RD$') + ' ' + Number(n).toLocaleString('es-DO', { maximumFractionDigits: 2 });
   const hasPrice = p => typeof p.precio === 'number' && p.precio >= 0;
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch (e) { return d } };
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) {} };
