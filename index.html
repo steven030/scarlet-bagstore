@@ -4,116 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scarlet Bag Store · Glamour en cada detalle</title>
-<meta name="description" content="Carteras lindas para tu día a día. Pide por la web y confirma por WhatsApp.">
+<meta name="description" content="Carteras lindas para tu día a día. Elige tu favorita y pide por WhatsApp.">
 <meta property="og:title" content="Scarlet Bag Store">
 <meta property="og:description" content="Glamour en cada detalle. Carteras para tu día a día.">
 <meta property="og:image" content="img/logo.jpg">
+<meta name="theme-color" content="#ffe4ec">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-7-4.4-9.3-8.6C1 9.2 3 5.5 6.6 5.5c2 0 3.4 1.2 4.1 2.4h.6c.7-1.2 2.1-2.4 4.1-2.4C19 5.5 21 9.2 21.3 12.4 19 16.6 12 21 12 21z' fill='%23d6336c'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Pinyon+Script&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#fff7f9;--blush:#ffe4ec;--pink:#f9c9d6;--rose:#d6336c;--rose-d:#a8204f;--ink:#3d2530;--mute:#7a5964;--white:#fff}
-*{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:20px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
-a{color:var(--ink)}a:hover{color:var(--rose)}
-button,input,select,textarea{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
-.script{font-family:"Pinyon Script",cursive;font-weight:400;letter-spacing:0;color:var(--rose)}
-.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 28px;border-radius:26px;border:2px solid var(--rose);background:var(--rose);color:#fff;font-weight:800;text-decoration:none;cursor:pointer}
-.btn:hover{color:#fff;filter:brightness(1.06)}
-.btn.soft{background:#fff;color:var(--rose);border-color:#fff}
-.btn.line{background:#fff;color:var(--rose);border-color:var(--pink)}
-.btn.block{width:100%}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.topbar{margin:0;background:var(--pink);font-size:14px;font-weight:700;color:#7a2944;text-align:center;padding:9px 24px}
-header .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 32px;min-height:84px}
-.logo{display:flex;align-items:baseline;gap:10px;text-decoration:none}
-.logo .script{font-size:44px;line-height:1}
-.logo small{font-size:12px;font-weight:800;letter-spacing:.18em}
-nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 26px;font-weight:700}
-nav a{text-decoration:none}
-.bagbtn{min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 18px;border-radius:22px;background:#fff;border:2px solid var(--pink);font-weight:700;cursor:pointer}
-.count{min-width:22px;height:22px;border-radius:11px;background:var(--rose);color:#fff;font-size:12px;display:grid;place-items:center;padding:0 6px}
-.hero{background:var(--blush);border-radius:40px;padding:48px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:40px;align-items:center;margin:32px auto 64px}
-.hero h1{margin:0;font-size:clamp(40px,5.4vw,64px);font-weight:800;line-height:1.02;letter-spacing:-.03em}
-.hero h1 .script{font-size:1.2em}
-.hero p{margin:0;font-size:18px;color:var(--mute);max-width:28em}
-.hero-txt{display:flex;flex-direction:column;gap:18px;align-items:flex-start}
-.pill{background:#fff;color:var(--rose);font-weight:800;font-size:14px;padding:6px 14px;border-radius:16px}
-.hero-img{display:flex;justify-content:center;position:relative}
-.hero-img img{width:300px;max-width:100%;aspect-ratio:212/285;object-fit:cover;border-radius:28px;border:8px solid #fff;transform:rotate(3deg);box-shadow:0 18px 40px rgb(214 51 108/.25)}
-.deco1{position:absolute;top:-18px;left:12%}.deco2{position:absolute;bottom:-6px;right:14%}
-@media(max-width:600px){.hero{padding:32px 22px;border-radius:28px}}
-.sec-h{text-align:center;margin-bottom:32px}
-.sec-h h2{margin:0;font-size:36px;font-weight:800;letter-spacing:-.02em}
-.sec-h h2 .script{font-size:1.3em}
-.sec-h p{margin:6px 0 0;color:var(--mute)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:22px}
-.card{background:#fff;border-radius:28px;padding:12px 12px 22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 8px 24px rgb(214 51 108/.08)}
-.ph{position:relative}
-.ph img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:20px;background:var(--blush)}
-.fav{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:22px;border:0;background:#fff;display:grid;place-items:center;cursor:pointer;transition:transform .15s}
-.fav:active{transform:scale(.9)}
-.fav path{fill:none;stroke:var(--rose);stroke-width:1.8}
-.fav[aria-pressed=true] path{fill:var(--rose)}
-.info{padding:0 8px;display:flex;flex-direction:column;gap:6px;flex:1}
-.info h3{margin:0;font-size:20px;font-weight:800}
-.info p{margin:0;font-size:15px;color:var(--mute)}
-.price{font-size:18px;font-weight:800;color:var(--rose);margin-top:auto}
-.card .btn{margin:0 8px;min-height:48px;font-size:15px}
-.card .btn.added{background:var(--blush);color:var(--rose);border-color:var(--blush)}
-.perks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:20px;margin-top:80px}
-.perk{background:#fff;border-radius:24px;padding:24px;display:flex;gap:14px;align-items:flex-start}
-.perk .ic{width:48px;height:48px;border-radius:24px;background:var(--blush);display:grid;place-items:center;flex:none;color:var(--rose)}
-.perk strong{font-size:17px;font-weight:800}.perk p{margin:4px 0 0;font-size:15px;color:var(--mute)}
-footer{margin-top:80px;background:var(--blush);padding:40px 0}
-footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px 32px;color:var(--mute)}
-footer .script{font-size:36px}
-footer .links{display:flex;flex-wrap:wrap;gap:8px 20px;font-weight:700}
-/* bolsa */
-.shade{position:fixed;inset:0;background:rgb(61 37 48/.35);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
-.shade.on{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:0;right:0;height:100%;width:min(420px,100%);background:var(--bg);z-index:50;transform:translateX(100%);transition:transform .3s ease;display:flex;flex-direction:column;overflow-y:auto;box-shadow:-10px 0 40px rgb(61 37 48/.15)}
-.drawer.on{transform:none}
-.dh{position:sticky;top:0;background:var(--bg);z-index:1;display:flex;justify-content:space-between;align-items:center;padding:20px 22px;border-bottom:2px solid var(--blush)}
-.dh h2{margin:0;font-size:24px;font-weight:800}
-.x{width:44px;height:44px;border-radius:22px;border:0;background:#fff;cursor:pointer;font-size:22px;line-height:1}
-.db{flex:none;padding:16px 22px;display:grid;gap:12px;align-content:start}
-.line-item{display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:center;background:#fff;border-radius:18px;padding:10px}
-.line-item img{width:72px;height:80px;object-fit:cover;border-radius:12px}
-.line-item b{display:block}
-.qty{display:flex;align-items:center;gap:6px;margin-top:6px}
-.qty button{width:32px;height:32px;border-radius:16px;border:2px solid var(--pink);background:#fff;cursor:pointer;font-weight:800}
-.rm{border:0;background:none;color:var(--mute);cursor:pointer;text-decoration:underline;font-size:14px;min-height:44px}
-.empty{text-align:center;color:var(--mute);padding:40px 10px}
-.df{padding:18px 22px 22px;border-top:2px solid var(--blush);display:grid;gap:12px}
-.total{display:flex;justify-content:space-between;font-size:18px;font-weight:800}
-.field{display:grid;gap:4px;font-size:14px;font-weight:700}
-.field input,.field select,.field textarea{min-height:46px;border-radius:14px;border:2px solid var(--pink);background:#fff;padding:8px 14px;font-size:16px;font-weight:400}
-.field textarea{min-height:70px;resize:vertical}
-.note{font-size:13px;color:var(--mute);margin:0}
-.err{color:#b3123e;font-size:14px;margin:0;min-height:1em}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:24px;font-weight:700;z-index:60}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-</style>
+<link rel="stylesheet" href="css/tienda.css">
 </head>
 <body>
 <p class="topbar" id="topbar">♡ Envíos y pagos fáciles ♡</p>
 
-<header><div class="wrap">
+<header class="head" id="head"><div class="wrap">
   <a class="logo" href="#"><span class="script">Scarlet</span><small>BAG STORE</small></a>
-  <nav aria-label="Principal">
-    <a href="#carteras">Carteras</a>
-    <a href="#envios">Envíos</a>
-    <a id="igNav" href="#">Instagram</a>
-    <button class="bagbtn" id="openBag" type="button" aria-controls="drawer">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d6336c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
-      Bolsa <span class="count" id="count" aria-live="polite">0</span>
-    </button>
-  </nav>
+  <div class="search" role="search">
+    <label for="q" class="sr">Buscar carteras</label>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    <input id="q" type="search" placeholder="Buscar carteras…" autocomplete="off">
+  </div>
+  <nav class="navlinks" aria-label="Principal"><a href="#carteras">Carteras</a><a href="#ayuda">Ayuda</a></nav>
+  <button class="bagbtn" id="openBag" type="button" aria-controls="drawer" aria-expanded="false">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d6336c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+    Bolsa <span class="count" id="count">0</span><span class="sr"> productos</span>
+  </button>
 </div></header>
 
 <main class="wrap">
@@ -121,10 +37,10 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 20px;font-weight:700}
     <div class="hero-txt">
       <span class="pill">✿ Nueva colección</span>
       <h1>Glamour en cada <span class="script">detalle</span></h1>
-      <p>Carteras lindas para tu día a día, elegidas con mucho cariño para ti.</p>
+      <p id="heroTexto">Carteras lindas para tu día a día, elegidas con mucho cariño para ti.</p>
       <div style="display:flex;flex-wrap:wrap;gap:10px">
         <a class="btn" href="#carteras" style="box-shadow:0 6px 0 var(--rose-d)">Ver carteras</a>
-        <a class="btn soft" id="igHero" href="#">@scarlet_bagstore</a>
+        <a class="btn soft ig" id="igHero" href="https://www.instagram.com/scarlet_bagstore/" target="_blank" rel="noopener">@scarlet_bagstore</a>
       </div>
     </div>
     <div class="hero-img">
@@ -136,133 +52,77 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 20px;font-weight:700}
 
   <section id="carteras">
     <div class="sec-h"><h2>Nuestras <span class="script">favoritas</span></h2><p id="modelos"></p></div>
-    <div class="grid" id="grid"></div>
+    <div class="filters">
+      <div class="chips" id="chips" role="group" aria-label="Filtrar por categoría"></div>
+      <label class="sort">Ordenar
+        <select id="sort">
+          <option value="destacados">Destacados</option>
+          <option value="nuevos">Novedades</option>
+          <option value="precio-asc">Precio: menor a mayor</option>
+          <option value="precio-desc">Precio: mayor a menor</option>
+        </select>
+      </label>
+    </div>
+    <div class="grid" id="grid" aria-live="polite"><div class="loading empty">Cargando carteras…</div></div>
   </section>
 
-  <section id="envios" class="perks">
+  <section class="perks" aria-label="Envíos, pagos y contacto">
     <div class="perk"><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></span><div><strong>Envíos</strong><p id="txtEnvio"></p></div></div>
     <div class="perk"><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg></span><div><strong>Pago fácil</strong><p id="txtPago"></p></div></div>
     <div class="perk"><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-5A8 8 0 1 1 21 12z"/></svg></span><div><strong>Escríbenos</strong><p id="txtContacto"></p></div></div>
+  </section>
+
+  <section class="faq" id="ayuda">
+    <div class="sec-h"><h2>Preguntas <span class="script">frecuentes</span></h2></div>
+    <div id="faqList"></div>
   </section>
 </main>
 
 <footer><div class="wrap">
   <span class="script">Scarlet</span>
-  <span>Glamour en cada detalle ♡ © <span id="year"></span></span>
-  <div class="links"><a href="#envios">Envíos</a><a id="igFoot" href="#">Instagram</a></div>
+  <span><span id="sloganFoot">Glamour en cada detalle</span> ♡ © <span id="year"></span></span>
+  <div class="links"><a href="#ayuda">Ayuda</a><a class="ig" href="https://www.instagram.com/scarlet_bagstore/" target="_blank" rel="noopener">Instagram</a></div>
 </div></footer>
 
+<dialog class="ficha" id="ficha" aria-labelledby="fTitle">
+  <button class="closex" type="button" id="fClose" aria-label="Cerrar">×</button>
+  <div class="ficha-in">
+    <div>
+      <div class="gal-main"><img id="fImg" src="" alt=""></div>
+      <div class="thumbs" id="fThumbs"></div>
+    </div>
+    <div class="ficha-txt">
+      <span class="cat" id="fCat"></span>
+      <h2 id="fTitle"></h2>
+      <div class="prices" id="fPrices"></div>
+      <p id="fDesc" style="margin:0"></p>
+      <ul id="fDet"></ul>
+      <div id="fColorsBox"><div class="opt-label" id="fColorLbl">Color</div><div class="colors" id="fColors" role="radiogroup" aria-labelledby="fColorLbl"></div></div>
+      <div><div class="opt-label">Cantidad</div><div class="qty"><button type="button" id="fMinus" aria-label="Quitar una">−</button><span id="fQty" aria-live="polite">1</span><button type="button" id="fPlus" aria-label="Agregar una">+</button></div> <span class="stock" id="fStock"></span></div>
+      <button class="btn block" type="button" id="fAdd">Agregar a la bolsa</button>
+      <button class="share" type="button" id="fShare">Copiar enlace de esta cartera</button>
+    </div>
+  </div>
+</dialog>
+
 <div class="shade" id="shade"></div>
-<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="bagTitle" aria-hidden="true">
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="bagTitle">
   <div class="dh"><h2 id="bagTitle">Tu bolsa ♡</h2><button class="x" id="closeBag" type="button" aria-label="Cerrar bolsa">×</button></div>
   <div class="db" id="items"></div>
   <form class="df" id="checkout" novalidate>
     <div class="total"><span>Total</span><span id="total">Bs. 0</span></div>
+    <p class="note">El costo de envío se coordina por WhatsApp.</p>
     <label class="field">Tu nombre<input id="fName" autocomplete="name" required></label>
-    <label class="field">Ciudad o zona de entrega<input id="fCity" autocomplete="address-level2" required></label>
+    <label class="field">Ciudad<select id="fCity"></select></label>
+    <label class="field">Zona o dirección<input id="fAddr" autocomplete="street-address" placeholder="Ej.: Sopocachi, calle…"></label>
     <label class="field">Forma de pago<select id="fPay"></select></label>
-    <label class="field">Nota (opcional)<textarea id="fNote" placeholder="Color, horario de entrega…"></textarea></label>
+    <label class="field">Nota (opcional)<textarea id="fNote" placeholder="Horario de entrega, regalo…"></textarea></label>
     <p class="err" id="err" role="alert"></p>
-    <button class="btn block" type="submit" id="sendBtn">Pedir por WhatsApp</button>
-    <p class="note">Se abrirá WhatsApp con tu pedido listo para enviar. Confirmamos disponibilidad y envío por ahí.</p>
+    <button class="btn block" type="submit">Pedir por WhatsApp</button>
+    <p class="note">Se abrirá WhatsApp con tu pedido listo para enviar. Confirmamos disponibilidad por ahí.</p>
   </form>
 </aside>
 
-<script src="config.js"></script>
-<script>
-(() => {
-  const C = window.SCARLET;
-  const $ = s => document.querySelector(s);
-  const money = n => 'Bs. ' + Number(n).toLocaleString('es-BO', { maximumFractionDigits: 2 });
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d } catch (e) { return d } };
-  const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) {} };
-  let bag = load('scarlet-bag', {}), favs = load('scarlet-favs', {});
-  const byId = id => C.productos.find(p => p.id === id);
-  for (const id of Object.keys(bag)) if (!byId(id)) delete bag[id];
-
-  // textos configurables
-  $('#topbar').textContent = '♡ ' + C.barraSuperior + ' ♡';
-  $('#txtEnvio').textContent = C.envios;
-  $('#txtPago').textContent = C.pagos.join(', ') + '.';
-  const ig = 'https://www.instagram.com/' + C.instagram + '/';
-  ['#igNav', '#igHero', '#igFoot'].forEach(s => { $(s).href = ig; $(s).target = '_blank'; $(s).rel = 'noopener' });
-  $('#igHero').textContent = '@' + C.instagram;
-  $('#txtContacto').innerHTML = (C.whatsapp ? 'WhatsApp +' + esc(C.whatsapp) + ' o ' : '') + '<a href="' + ig + '" target="_blank" rel="noopener">@' + esc(C.instagram) + '</a>';
-  $('#fPay').innerHTML = C.pagos.map(p => `<option>${esc(p)}</option>`).join('');
-  $('#year').textContent = new Date().getFullYear();
-  $('#modelos').textContent = C.productos.length + ' modelos · stock limitado';
-
-  // catálogo
-  const heart = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.3-9-8.5C1.6 8.4 3.5 5 6.8 5c2 0 3.6 1.2 4.4 2.6h1.6C13.6 6.2 15.2 5 17.2 5c3.3 0 5.2 3.4 3.8 6.5C19 15.7 12 20 12 20z"/></svg>';
-  $('#grid').innerHTML = C.productos.map(p => `
-    <article class="card">
-      <div class="ph"><img src="${esc(p.foto)}" alt="${esc(p.nombre)}" loading="lazy" width="250" height="312">
-        <button class="fav" type="button" data-fav="${esc(p.id)}" aria-pressed="${!!favs[p.id]}" aria-label="Guardar ${esc(p.nombre)} en favoritos">${heart}</button></div>
-      <div class="info"><h3>${esc(p.nombre)}</h3><p>${esc(p.descripcion)}</p><span class="price">${p.precio ? money(p.precio) : 'Consultar precio'}</span></div>
-      <button class="btn" type="button" data-add="${esc(p.id)}"></button>
-    </article>`).join('');
-
-  function paintButtons() {
-    document.querySelectorAll('[data-add]').forEach(b => {
-      const on = !!bag[b.dataset.add];
-      b.classList.toggle('added', on);
-      b.textContent = on ? 'En tu bolsa ♡ (' + bag[b.dataset.add] + ')' : 'Agregar a la bolsa';
-    });
-    $('#count').textContent = Object.values(bag).reduce((a, n) => a + n, 0);
-  }
-  function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2200) }
-
-  $('#grid').addEventListener('click', e => {
-    const f = e.target.closest('[data-fav]'), a = e.target.closest('[data-add]');
-    if (f) { const id = f.dataset.fav; favs[id] = !favs[id]; if (!favs[id]) delete favs[id]; f.setAttribute('aria-pressed', !!favs[id]); store('scarlet-favs', favs) }
-    if (a) { const id = a.dataset.add; bag[id] = (bag[id] || 0) + 1; store('scarlet-bag', bag); paintButtons(); renderBag(); toast(byId(id).nombre + ' se agregó a tu bolsa ♡') }
-  });
-
-  // bolsa
-  function renderBag() {
-    const ids = Object.keys(bag);
-    $('#items').innerHTML = ids.length ? ids.map(id => { const p = byId(id); return `
-      <div class="line-item"><img src="${esc(p.foto)}" alt="">
-        <div><b>${esc(p.nombre)}</b><span class="note">${p.precio ? money(p.precio) : 'Precio a consultar'}</span>
-          <div class="qty"><button type="button" data-dec="${esc(id)}" aria-label="Quitar una">−</button><span aria-live="polite">${bag[id]}</span><button type="button" data-inc="${esc(id)}" aria-label="Agregar una">+</button></div></div>
-        <button class="rm" type="button" data-rm="${esc(id)}">Quitar</button></div>` }).join('')
-      : '<p class="empty">Tu bolsa está vacía.<br>¡Elige tu cartera favorita! ♡</p>';
-    const sinPrecio = ids.some(id => !byId(id).precio);
-    const t = ids.reduce((s, id) => s + (byId(id).precio || 0) * bag[id], 0);
-    $('#total').textContent = sinPrecio ? (t ? money(t) + ' + a consultar' : 'A consultar') : money(t);
-    $('#checkout').hidden = !ids.length;
-  }
-  $('#items').addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    const id = b.dataset.inc || b.dataset.dec || b.dataset.rm;
-    if (b.dataset.inc) bag[id]++;
-    if (b.dataset.dec) { bag[id]--; if (bag[id] < 1) delete bag[id] }
-    if (b.dataset.rm) delete bag[id];
-    store('scarlet-bag', bag); renderBag(); paintButtons();
-  });
-  let lastFocus = null;
-  function openBag() { lastFocus = document.activeElement; $('#drawer').classList.add('on'); $('#shade').classList.add('on'); $('#drawer').setAttribute('aria-hidden', 'false'); $('#openBag').setAttribute('aria-expanded', 'true'); $('#closeBag').focus() }
-  function closeBag() { $('#drawer').classList.remove('on'); $('#shade').classList.remove('on'); $('#drawer').setAttribute('aria-hidden', 'true'); $('#openBag').setAttribute('aria-expanded', 'false'); lastFocus && lastFocus.focus() }
-  $('#openBag').addEventListener('click', openBag);
-  $('#closeBag').addEventListener('click', closeBag);
-  $('#shade').addEventListener('click', closeBag);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#drawer').classList.contains('on')) closeBag() });
-
-  // pedido por WhatsApp
-  $('#checkout').addEventListener('submit', e => {
-    e.preventDefault();
-    const name = $('#fName').value.trim(), city = $('#fCity').value.trim();
-    if (!name || !city) { $('#err').textContent = 'Escribe tu nombre y la ciudad o zona de entrega.'; (name ? $('#fCity') : $('#fName')).focus(); return }
-    if (!C.whatsapp) { $('#err').textContent = 'La tienda todavía no configuró su número de WhatsApp. Escríbenos por Instagram.'; return }
-    $('#err').textContent = '';
-    const lines = Object.keys(bag).map(id => { const p = byId(id); return `• ${p.nombre} x${bag[id]}${p.precio ? ' — ' + money(p.precio * bag[id]) : ''}` });
-    const msg = `¡Hola Scarlet! ♡ Quiero hacer un pedido:\n\n${lines.join('\n')}\n\nTotal: ${$('#total').textContent}\nNombre: ${name}\nEntrega: ${city}\nPago: ${$('#fPay').value}` + ($('#fNote').value.trim() ? `\nNota: ${$('#fNote').value.trim()}` : '');
-    window.open('https://wa.me/' + C.whatsapp.replace(/\D/g, '') + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
-  });
-
-  paintButtons(); renderBag();
-})();
-</script>
+<script src="js/tienda.js"></script>
 </body>
 </html>

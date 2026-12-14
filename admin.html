@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel · Scarlet Bag Store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Pinyon+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tienda.css">
+<style>
+body{padding-bottom:110px}
+.abar{background:#fff;border-bottom:2px solid var(--blush);position:sticky;top:0;z-index:20}
+.abar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;min-height:70px}
+.abar .logo .script{font-size:34px}
+.tabs{display:flex;gap:6px}
+.tabs button{min-height:42px;padding:0 18px;border-radius:21px;border:0;background:none;font-weight:800;cursor:pointer;color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--blush);color:var(--rose)}
+.panel{background:#fff;border-radius:24px;padding:24px;margin-top:24px}
+.panel h2{margin:0 0 6px;font-size:26px;font-weight:800}
+.muted{color:var(--mute)}
+.login{max-width:560px;margin:48px auto}
+.login .field{margin-bottom:14px}
+.help{background:var(--bg);border-radius:16px;padding:4px 18px;margin:16px 0}
+.help summary{min-height:48px;display:flex;align-items:center;font-weight:800;cursor:pointer}
+.help ol{padding-left:20px;margin:0 0 14px}
+.help li{margin-bottom:6px}
+.plist{display:grid;gap:10px;margin-top:18px}
+.prow{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--bg);border-radius:18px;padding:10px 12px}
+.prow img,.prow .noimg{width:64px;height:76px;object-fit:cover;border-radius:12px;background:var(--blush);display:block}
+.prow b{font-size:17px}
+.prow .meta{font-size:14px;color:var(--mute)}
+.prow.off{opacity:.55}
+.acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.sbtn{min-height:40px;min-width:40px;padding:0 12px;border-radius:20px;border:2px solid var(--pink);background:#fff;font-weight:800;cursor:pointer;font-size:14px}
+.sbtn:hover{border-color:var(--rose);color:var(--rose)}
+.sbtn.danger{color:var(--err)}
+.sbtn.danger.confirm{background:var(--err);border-color:var(--err);color:#fff}
+.sbtn:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:640px){.prow{grid-template-columns:56px minmax(0,1fr)}.acts{grid-column:1/-1;justify-content:flex-start}}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.form{display:grid;gap:14px}
+.checks{display:flex;flex-wrap:wrap;gap:10px 22px}
+.checks label{display:flex;align-items:center;gap:8px;font-weight:700;min-height:44px;cursor:pointer}
+.checks input{width:20px;height:20px;accent-color:var(--rose)}
+.hint{font-size:13px;color:var(--mute);font-weight:400}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.photo{position:relative;border-radius:14px;overflow:hidden;background:var(--blush);aspect-ratio:4/5}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo .pa{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;padding:6px;background:linear-gradient(transparent,rgb(0 0 0/.45))}
+.photo .pa button{width:32px;height:32px;border-radius:16px;border:0;background:#fff;cursor:pointer;font-weight:800}
+.photo .first{position:absolute;top:6px;left:6px;background:var(--rose);color:#fff;font-size:11px;font-weight:800;padding:2px 8px;border-radius:10px}
+.drop{border:2px dashed var(--pink);border-radius:14px;aspect-ratio:4/5;display:grid;place-items:center;text-align:center;padding:10px;font-weight:800;color:var(--rose);cursor:pointer;background:#fff}
+.drop.over{background:var(--blush)}
+dialog.ed{border:0;border-radius:28px;padding:0;width:min(820px,calc(100% - 20px));max-height:calc(100% - 20px);background:#fff;color:var(--ink)}
+dialog.ed::backdrop{background:rgb(61 37 48/.45)}
+.ed-h{position:sticky;top:0;background:#fff;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:18px 24px;border-bottom:2px solid var(--blush)}
+.ed-h h2{margin:0;font-size:24px;font-weight:800}
+.ed-b{padding:20px 24px}
+.ed-f{position:sticky;bottom:0;background:#fff;display:flex;justify-content:flex-end;gap:10px;padding:14px 24px;border-top:2px solid var(--blush)}
+.faqrow{display:grid;gap:8px;background:var(--bg);border-radius:16px;padding:14px;position:relative}
+.faqrow .sbtn{justify-self:end}
+.pubbar{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--ink);color:#fff;transform:translateY(110%);transition:transform .25s}
+.pubbar.on{transform:none}
+.pubbar .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;min-height:80px}
+.pubbar .btn.soft{color:var(--ink)}
+.status{margin-top:14px;padding:12px 16px;border-radius:14px;font-weight:700}
+.status.ok{background:#e3f5ec;color:var(--ok)}
+.status.bad{background:#fde6eb;color:var(--err)}
+.status:empty{display:none}
+</style>
+</head>
+<body>
+<header class="abar"><div class="wrap">
+  <a class="logo" href="./" target="_blank" rel="noopener"><span class="script">Scarlet</span><small>PANEL</small></a>
+  <div class="tabs" role="tablist" id="tabs" hidden>
+    <button role="tab" aria-selected="true" data-tab="productos" type="button">Productos</button>
+    <button role="tab" aria-selected="false" data-tab="tienda" type="button">Tienda</button>
+  </div>
+  <a class="sbtn" href="./" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Ver tienda ↗</a>
+  <button class="sbtn" type="button" id="logout" hidden>Cerrar sesión</button>
+</div></header>
+
+<main class="wrap">
+  <!-- conexión -->
+  <section class="panel login" id="login">
+    <h2>Entrar al panel</h2>
+    <p class="muted">El panel guarda tus cambios en tu repositorio de GitHub. Para eso necesita una clave de acceso (token) que solo tú tienes.</p>
+    <form class="form" id="loginForm" novalidate>
+      <div class="g2">
+        <label class="field">Usuario de GitHub<input id="lOwner" autocomplete="username" required></label>
+        <label class="field">Repositorio<input id="lRepo" required></label>
+      </div>
+      <label class="field">Token de acceso<input id="lToken" type="password" autocomplete="current-password" required placeholder="github_pat_…"></label>
+      <div class="checks"><label><input type="checkbox" id="lRemember" checked> Recordar en este dispositivo</label></div>
+      <p class="err" id="lErr" role="alert"></p>
+      <button class="btn" type="submit" id="lBtn">Entrar</button>
+    </form>
+    <details class="help">
+      <summary>¿Cómo consigo mi token? (una sola vez)</summary>
+      <ol>
+        <li>Entra a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>.</li>
+        <li>En <b>Token name</b> escribe «Panel Scarlet» y elige una fecha de vencimiento (por ejemplo, 1 año).</li>
+        <li>En <b>Repository access</b> elige <b>Only select repositories</b> y marca <b>scarlet-bagstore</b>.</li>
+        <li>En <b>Permissions → Repository permissions</b>, busca <b>Contents</b> y elige <b>Read and write</b>.</li>
+        <li>Presiona <b>Generate token</b>, copia el código que empieza con <code>github_pat_</code> y pégalo aquí.</li>
+      </ol>
+      <p class="hint">Guárdalo como una contraseña: no lo compartas. Si lo pierdes, crea otro.</p>
+    </details>
+  </section>
+
+  <!-- productos -->
+  <section class="panel" id="tabProductos" hidden>
+    <div class="row" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
+      <div><h2>Productos</h2><p class="muted" style="margin:0" id="pCount"></p></div>
+      <button class="btn" type="button" id="newP">+ Agregar producto</button>
+    </div>
+    <div class="plist" id="plist"></div>
+  </section>
+
+  <!-- tienda -->
+  <section class="panel" id="tabTienda" hidden>
+    <h2>Datos de la tienda</h2>
+    <p class="muted">Lo que escribas aquí aparece en la página.</p>
+    <form class="form" id="storeForm" style="margin-top:16px">
+      <div class="g2">
+        <label class="field">WhatsApp para pedidos<input id="sWhatsapp" inputmode="numeric" placeholder="59171234567"><span class="hint">Con código de país (591), sin + ni espacios.</span></label>
+        <label class="field">Instagram (sin @)<input id="sInstagram"></label>
+      </div>
+      <div class="g2">
+        <label class="field">Nombre de la tienda<input id="sNombre"></label>
+        <label class="field">Frase<input id="sSlogan"></label>
+      </div>
+      <label class="field">Texto de la portada<input id="sHeroTexto"></label>
+      <label class="field">Franja rosa de arriba<input id="sBarraSuperior"></label>
+      <label class="field">Texto de envíos<textarea id="sEnvios"></textarea></label>
+      <div class="g2">
+        <label class="field">Formas de pago<textarea id="sPagos" rows="4"></textarea><span class="hint">Una por línea.</span></label>
+        <label class="field">Ciudades de entrega<textarea id="sCiudades" rows="4"></textarea><span class="hint">Una por línea.</span></label>
+        <label class="field">Categorías<textarea id="sCategorias" rows="4"></textarea><span class="hint">Una por línea. Ordenan los filtros de la tienda.</span></label>
+      </div>
+      <div class="field">Preguntas frecuentes
+        <div id="faqEd" style="display:grid;gap:10px;margin-top:6px"></div>
+        <button class="sbtn" type="button" id="addFaq" style="justify-self:start;margin-top:4px">+ Agregar pregunta</button>
+      </div>
+    </form>
+  </section>
+  <div class="status" id="status" role="status"></div>
+</main>
+
+<div class="pubbar" id="pubbar"><div class="wrap">
+  <span id="pubTxt">Tienes cambios sin publicar</span>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn soft" type="button" id="discard">Descartar</button>
+    <button class="btn" type="button" id="publish">Publicar en la tienda</button>
+  </div>
+</div></div>
+
+<dialog class="ed" id="ed" aria-labelledby="edTitle">
+  <form id="edForm" novalidate>
+    <div class="ed-h"><h2 id="edTitle">Producto</h2><button class="x" type="button" id="edClose" aria-label="Cerrar">×</button></div>
+    <div class="ed-b form">
+      <label class="field">Nombre *<input id="eNombre" required maxlength="80"></label>
+      <div class="g2">
+        <label class="field">Categoría<input id="eCategoria" list="catList" placeholder="Ej.: Bandoleras"><datalist id="catList"></datalist></label>
+        <label class="field">Precio (Bs.)<input id="ePrecio" type="number" min="0" step="0.5" inputmode="decimal" placeholder="Vacío = «Consultar precio»"></label>
+        <label class="field">Precio antes (Bs.)<input id="ePrecioAntes" type="number" min="0" step="0.5" inputmode="decimal" placeholder="Solo si está en oferta"></label>
+        <label class="field">Stock<input id="eStock" type="number" min="0" step="1" inputmode="numeric" placeholder="Vacío = sin control"><span class="hint">0 = aparece como agotado.</span></label>
+      </div>
+      <label class="field">Descripción corta<textarea id="eDescripcion" maxlength="300"></textarea></label>
+      <div class="g2">
+        <label class="field">Detalles<textarea id="eDetalles" rows="4" placeholder="Medidas: 24 × 16 cm&#10;Material: …"></textarea><span class="hint">Uno por línea.</span></label>
+        <label class="field">Colores<textarea id="eColores" rows="4" placeholder="Negro&#10;Café"></textarea><span class="hint">Uno por línea. Con 2 o más, la clienta elige el color.</span></label>
+      </div>
+      <div class="field">Fotos <span class="hint">La primera es la principal; la segunda aparece al pasar el cursor. Se reducen automáticamente.</span>
+        <div class="photos" id="ePhotos"></div>
+        <input type="file" id="eFile" accept="image/jpeg,image/png,image/webp" multiple hidden>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="eActivo"> Visible en la tienda</label>
+        <label><input type="checkbox" id="eDestacado"> Destacado</label>
+        <label><input type="checkbox" id="eNuevo"> Etiqueta «Nuevo»</label>
+      </div>
+      <p class="err" id="eErr" role="alert"></p>
+    </div>
+    <div class="ed-f"><button class="btn line" type="button" id="edCancel">Cancelar</button><button class="btn" type="submit">Guardar producto</button></div>
+  </form>
+</dialog>
+
+<script src="js/admin.js"></script>
+</body>
+</html>

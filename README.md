@@ -1,23 +1,37 @@
-# Scarlet Bag Store
+# Scarlet Bag Store ♡
 
 Tienda online de Scarlet Bag Store — *Glamour en cada detalle*.
+Sitio estático publicado con GitHub Pages, sin servidor ni base de datos.
 
-Sitio estático (HTML, CSS y JavaScript, sin dependencias) publicado con GitHub Pages.
+- **Tienda:** `https://steven030.github.io/scarlet-bagstore/`
+- **Panel para administrar:** `https://steven030.github.io/scarlet-bagstore/admin.html`
 
-## Cómo funciona
+## Qué tiene la tienda
 
-- Catálogo de carteras con favoritos (♡).
-- Bolsa de compras: agregar, cambiar cantidades y quitar. Se guarda en el navegador de la clienta.
-- El pedido se envía por **WhatsApp** con el detalle de productos, nombre, zona de entrega y forma de pago.
+- Catálogo con categorías, búsqueda, orden por precio o novedades y favoritas (♡).
+- Ficha de cada cartera con varias fotos, colores, cantidad y stock.
+- Etiquetas automáticas: «Nuevo», ofertas con porcentaje de descuento, «¡Quedan N!» y «Agotado».
+- Bolsa de compras que se guarda en el navegador de la clienta.
+- Pedido por **WhatsApp** con el detalle de productos, colores, total, ciudad, dirección y forma de pago.
+- Enlace directo a cada cartera para compartir (`#producto-…`).
+- Preguntas frecuentes, envíos, pagos y contacto.
 
-## Cómo editar la tienda
+## Cómo agregar o editar productos
 
-Todo lo que cambia seguido está en **`config.js`**:
+1. Entra a `admin.html` (el enlace de arriba).
+2. La primera vez, crea un token de GitHub (el panel explica cómo, paso a paso) y pégalo.
+3. Agrega, edita, oculta, ordena o elimina productos. Las fotos se reducen solas antes de subirse.
+4. En la pestaña **Tienda** cambia tu WhatsApp, textos, formas de pago, ciudades, categorías y preguntas frecuentes.
+5. Presiona **Publicar en la tienda**. En 1 o 2 minutos la página muestra los cambios.
 
-- `whatsapp`: tu número con código de país, sin `+` ni espacios (ej. `59171234567`). **Sin este número, el botón de pedido no funciona.**
-- `productos`: nombre, precio (en Bs.), descripción y foto de cada cartera.
-- `pagos`, `envios`, `barraSuperior`: textos de envío y pago.
+El token solo se guarda en tu navegador. Cualquiera puede abrir `admin.html`, pero sin tu token no puede cambiar nada.
 
-Las fotos van en la carpeta `img/`. Para cambiar una, sube la nueva imagen y escribe su nombre en `config.js`.
+## Archivos
 
-Después de guardar los cambios en GitHub, la página se actualiza sola en 1 o 2 minutos.
+| Archivo | Qué es |
+|---|---|
+| `index.html`, `css/tienda.css`, `js/tienda.js` | La tienda |
+| `admin.html`, `js/admin.js` | El panel de administración |
+| `data/products.json` | Los productos (lo escribe el panel) |
+| `data/store.json` | Datos de la tienda (lo escribe el panel) |
+| `img/productos/` | Fotos de los productos |

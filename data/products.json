@@ -1,0 +1,64 @@
+{
+  "productos": [
+    {
+      "id": "bandolera-clasica",
+      "nombre": "Bandolera clásica",
+      "categoria": "Bandoleras",
+      "precio": null,
+      "precioAntes": null,
+      "descripcion": "Color café, cierre dorado y correa larga para llevarla cruzada.",
+      "detalles": ["Cierre metálico dorado", "Correa larga para usar cruzada"],
+      "colores": ["Café"],
+      "fotos": ["img/productos/bandolera.jpg"],
+      "stock": null,
+      "nuevo": false,
+      "destacado": true,
+      "activo": true
+    },
+    {
+      "id": "bolso-balde",
+      "nombre": "Bolso balde",
+      "categoria": "Bolsos de mano",
+      "precio": null,
+      "precioAntes": null,
+      "descripcion": "Tono arena, asa corta con pañuelo y correa larga desmontable.",
+      "detalles": ["Asa corta con pañuelo estampado", "Correa larga desmontable"],
+      "colores": ["Arena"],
+      "fotos": ["img/productos/balde.jpg"],
+      "stock": null,
+      "nuevo": false,
+      "destacado": true,
+      "activo": true
+    },
+    {
+      "id": "media-luna",
+      "nombre": "Media luna",
+      "categoria": "Bandoleras",
+      "precio": null,
+      "precioAntes": null,
+      "descripcion": "Negra, en forma de media luna y con correa ancha ajustable.",
+      "detalles": ["Forma de media luna", "Correa ancha ajustable"],
+      "colores": ["Negro"],
+      "fotos": ["img/productos/medialuna.jpg"],
+      "stock": null,
+      "nuevo": false,
+      "destacado": false,
+      "activo": true
+    },
+    {
+      "id": "baguette",
+      "nombre": "Baguette",
+      "categoria": "Para el hombro",
+      "precio": null,
+      "precioAntes": null,
+      "descripcion": "Color camel, formato alargado para el hombro y detalle dorado.",
+      "detalles": ["Formato alargado", "Detalle metálico dorado"],
+      "colores": ["Camel"],
+      "fotos": ["img/productos/baguette.jpg"],
+      "stock": null,
+      "nuevo": false,
+      "destacado": false,
+      "activo": true
+    }
+  ]
+}
