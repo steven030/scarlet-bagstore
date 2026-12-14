@@ -258,3 +258,7 @@ dialog.dlg-fb{position:fixed;top:0;bottom:0;left:0;right:0;margin:auto;z-index:6
 .field select:invalid{color:var(--mute)}
 .field select option{color:var(--ink)}
 .paynote{margin-top:-4px;background:var(--blush);color:var(--rose-d);font-weight:700;padding:8px 12px;border-radius:12px}
+
+/* cambio de foto al elegir color */
+#fImg.swap{animation:swap .3s ease-out}
+@keyframes swap{from{opacity:.25}}

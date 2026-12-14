@@ -30,6 +30,8 @@
     if ((e && e.code === 'invalid_credentials') || /invalid login credentials/i.test(m)) return 'Correo o contraseña incorrectos.';
     if ((e && e.code === 'email_not_confirmed') || /email not confirmed/i.test(m)) return 'Este correo todavía no está confirmado. En Supabase → Authentication → Users, créalo con «Auto Confirm User».';
     if ((e && e.sinPermiso) || /row-level security|permission denied|Unauthorized/i.test(m) || (e && e.code === '42501')) return 'Tu usuario no tiene permiso de administradora. Revisa que tu correo esté en la tabla «admins» y que hayas ejecutado el SQL de permisos.';
+    const col = m.match(/could not find the '([^']+)' column/i);
+    if (col) return `Falta la columna «${col[1]}» en la tabla de productos. Ejecuta en Supabase → SQL Editor: alter table productos add column if not exists ${col[1]} jsonb default '{}'::jsonb;`;
     if ((e && (e.code === '42P01' || e.code === 'PGRST205')) || /does not exist|could not find the table/i.test(m)) return 'Falta una tabla en Supabase (' + m + '). Ejecuta el SQL de configuración.';
     if ((e && e.status === 413) || /too large|exceeded/i.test(m)) return 'La foto es demasiado grande.';
     if (e && e.authLost) return 'Tu sesión venció. Vuelve a entrar.';
@@ -172,7 +174,7 @@
   }
   const unusedOwnPhotos = (paths, exceptId) => paths.filter(f => /^productos\//.test(f) && !productos.some(p => p.id !== exceptId && (p.fotos || []).includes(f)));
   function rowFrom(p) {
-    const keys = ['nombre', 'descripcion', 'categoria', 'precio', 'precio_antes', 'fotos', 'colores', 'detalles', 'stock', 'nuevo', 'destacado', 'activo', 'orden'];
+    const keys = ['nombre', 'descripcion', 'categoria', 'precio', 'precio_antes', 'fotos', 'colores', 'detalles', 'stock', 'nuevo', 'destacado', 'activo', 'orden', 'color_fotos'];
     const o = {}; keys.forEach(k => { if (k in p) o[k] = p[k] }); return o;
   }
 
@@ -207,9 +209,10 @@
 
   /* ---------- editor ---------- */
   const ed = $('#ed');
-  let edItem = null, edFotos = [], edNuevas = [], uploading = 0;
+  let edItem = null, edFotos = [], edNuevas = [], uploading = 0, edColorDe = {};   // edColorDe: foto → color
   function openEditor(p) {
     edItem = p || null; edFotos = [...((p && p.fotos) || [])]; edNuevas = [];
+    edColorDe = {}; Object.entries((p && p.color_fotos) || {}).forEach(([c, f]) => { if (f && !edColorDe[f]) edColorDe[f] = c });
     const v = x => x === null || x === undefined ? '' : x;
     $('#edTitle').textContent = p ? 'Editar producto' : 'Nuevo producto';
     $('#eNombre').value = p ? v(p.nombre) : '';
@@ -226,18 +229,22 @@
     paintPhotos(); ed.showModal(); (p ? $('#eNombre') : $('#ePhotos .drop')).focus();
   }
   function paintPhotos() {
+    const cs = lines($('#eColores').value);
     $('#ePhotos').innerHTML = edFotos.map((f, i) => `
-      <div class="photo"><img src="${esc(imgUrl(f))}" alt="Foto ${i + 1}">${i === 0 ? '<span class="first">Principal</span>' : ''}
+      <div class="phwrap"><div class="photo"><img src="${esc(imgUrl(f))}" alt="Foto ${i + 1}">${i === 0 ? '<span class="first">Principal</span>' : ''}
         <div class="pa"><button type="button" data-pm="${i}" data-d="-1" aria-label="Mover a la izquierda" ${i === 0 ? 'disabled' : ''}>←</button>
         <button type="button" data-px="${i}" aria-label="Quitar foto">✕</button>
-        <button type="button" data-pm="${i}" data-d="1" aria-label="Mover a la derecha" ${i === edFotos.length - 1 ? 'disabled' : ''}>→</button></div></div>`).join('')
+        <button type="button" data-pm="${i}" data-d="1" aria-label="Mover a la derecha" ${i === edFotos.length - 1 ? 'disabled' : ''}>→</button></div></div>
+        ${cs.length ? `<select class="phcolor" data-pc="${esc(f)}" aria-label="Color de la foto ${i + 1}"><option value="">Color: —</option>${cs.map(c => `<option value="${esc(c)}"${edColorDe[f] === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>` : ''}</div>`).join('')
       + (uploading ? `<div class="uploading" aria-live="polite">Subiendo ${uploading} foto${uploading > 1 ? 's' : ''}…</div>` : '')
       + `<label class="drop" tabindex="0" role="button" aria-label="Agregar fotos">+ Agregar fotos<br><span class="hint">o arrástralas aquí</span></label>`;
   }
+  $('#ePhotos').addEventListener('change', e => { const s = e.target.closest('[data-pc]'); if (s) { if (s.value) edColorDe[s.dataset.pc] = s.value; else delete edColorDe[s.dataset.pc] } });
+  let colT; $('#eColores').addEventListener('input', () => { clearTimeout(colT); colT = setTimeout(paintPhotos, 400) });
   $('#ePhotos').addEventListener('click', e => {
     const m = e.target.closest('[data-pm]'), x = e.target.closest('[data-px]');
     if (m) { const i = +m.dataset.pm, j = i + +m.dataset.d;[edFotos[i], edFotos[j]] = [edFotos[j], edFotos[i]]; paintPhotos() }
-    else if (x) { edFotos.splice(+x.dataset.px, 1); paintPhotos() }
+    else if (x) { delete edColorDe[edFotos[+x.dataset.px]]; edFotos.splice(+x.dataset.px, 1); paintPhotos() }
     else if (e.target.closest('.drop')) $('#eFile').click();
   });
   $('#ePhotos').addEventListener('keydown', e => { if (e.target.classList.contains('drop') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); $('#eFile').click() } });
@@ -263,6 +270,11 @@
     $('#edSave').disabled = uploading > 0;
   }
   const num = v => v === '' ? null : Math.max(0, Number(v));
+  function colorFotos() {   // {color: foto} solo con colores que siguen en la lista
+    const cs = lines($('#eColores').value), out = {};
+    edFotos.forEach(f => { const c = edColorDe[f]; if (c && cs.includes(c) && !out[c]) out[c] = f });
+    return out;
+  }
   $('#edForm').addEventListener('submit', async e => {
     e.preventDefault();
     if (uploading) return;
@@ -275,6 +287,7 @@
       nombre, categoria: $('#eCategoria').value.trim() || null, precio, precio_antes: antes,
       descripcion: $('#eDescripcion').value.trim() || null, colores: lines($('#eColores').value), detalles: lines($('#eDetalles').value),
       fotos: edFotos, stock: stockV === '' ? null : Math.floor(Number(stockV)),
+      color_fotos: colorFotos(),
       nuevo: $('#eNuevo').checked, destacado: $('#eDestacado').checked, activo: $('#eActivo').checked
     };
     $('#edSave').disabled = true; $('#edSave').textContent = 'Guardando…'; $('#eErr').textContent = '';

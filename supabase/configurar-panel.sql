@@ -40,6 +40,9 @@ create policy "admin crea"     on public.productos for insert to authenticated w
 create policy "admin edita"    on public.productos for update to authenticated using (public.es_admin()) with check (public.es_admin());
 create policy "admin borra"    on public.productos for delete to authenticated using (public.es_admin());
 
+-- 2b. Foto de cada color (qué foto se muestra al elegir un color)
+alter table public.productos add column if not exists color_fotos jsonb default '{}'::jsonb;
+
 -- 3. Datos de la tienda (WhatsApp, textos, pagos…), editables desde el panel
 create table if not exists public.ajustes (
   id          int primary key default 1 check (id = 1),

@@ -49,6 +49,7 @@
       id: String(f.id), nombre: f.nombre || '', descripcion: f.descripcion || '', categoria: f.categoria || '',
       precio: num(f.precio), precioAntes: num(f.precio_antes),
       fotos: [...arr(f.fotos), ...arr(f.img)].map(foto),
+      colorFotos: Object.fromEntries(Object.entries(f.color_fotos && typeof f.color_fotos === 'object' ? f.color_fotos : {}).filter(([, v]) => v).map(([c, v]) => [c, foto(v)])),
       colores: arr(f.colores), detalles: arr(f.detalles),
       stock: num(f.stock), nuevo: !!f.nuevo, destacado: !!f.destacado, activo: f.activo !== false
     }));
@@ -202,6 +203,14 @@
   }
   const isOpen = () => fd.hasAttribute('open');
   function maxFor(p, color) { if (typeof p.stock !== 'number') return 99; return Math.max(0, p.stock - inBag(p.id)) }
+  // posición de la foto que corresponde a un color (asignada en el panel; si no hay ninguna asignada,
+  // y hay tantas fotos como colores, el 1.er color usa la 1.ª foto, el 2.º la 2.ª, etc.)
+  function photoForColor(p, color) {
+    const fotos = p.fotos || [], cs = p.colores || [], map = p.colorFotos || {};
+    if (map[color]) { const i = fotos.indexOf(map[color]); if (i >= 0) return i }
+    if (!Object.keys(map).length && cs.length > 1 && fotos.length >= cs.length) return cs.indexOf(color);
+    return -1;
+  }
   function openFicha(id) {
     const p = P.find(x => x.id === id); if (!p) return;
     cur = p; curColor = (p.colores || [])[0] || ''; curQty = 1;
@@ -212,17 +221,18 @@
     $('#fDet').innerHTML = (p.detalles || []).map(d => `<li>${esc(d)}</li>`).join('');
     $('#fDet').hidden = !(p.detalles || []).length;
     const fotos = p.fotos || [];
-    showPhoto(0);
     $('#fThumbs').innerHTML = fotos.length > 1 ? fotos.map((f, i) => `<button type="button" data-i="${i}" aria-label="Foto ${i + 1}" aria-current="${i === 0}"><img src="${esc(f)}" alt=""></button>`).join('') : '';
     const cs = p.colores || [];
     $('#fColorsBox').hidden = !cs.length;
     $('#fColors').innerHTML = cs.map((c, i) => `<button class="chip" type="button" role="radio" aria-checked="${i === 0}" aria-pressed="${i === 0}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+    showPhoto(Math.max(0, photoForColor(p, curColor)));
     paintQty();
     if (!isOpen()) fd.showModal();
     history.replaceState(null, '', '#producto-' + p.id);
   }
   function showPhoto(i) {
     const f = (cur.fotos || [])[i];
+    if ($('#fImg').getAttribute('src') !== f) { $('#fImg').classList.remove('swap'); void $('#fImg').offsetWidth; $('#fImg').classList.add('swap') }
     $('#fImg').src = f || ''; $('#fImg').alt = cur.nombre + (f ? ', foto ' + (i + 1) : '');
     $('#fImg').hidden = !f;
     $('#fThumbs').querySelectorAll('button').forEach(b => b.setAttribute('aria-current', +b.dataset.i === i));
@@ -240,6 +250,8 @@
   $('#fColors').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; curColor = b.dataset.c;
     $('#fColors').querySelectorAll('button').forEach(x => { const on = x === b; x.setAttribute('aria-checked', on); x.setAttribute('aria-pressed', on) });
+    const i = photoForColor(cur, curColor);
+    if (i >= 0) { showPhoto(i); const t = $('#fThumbs').querySelector(`[data-i="${i}"]`); if (t && t.scrollIntoView) t.scrollIntoView({ block: 'nearest', inline: 'nearest' }) }
   });
   $('#fMinus').addEventListener('click', () => { curQty--; paintQty() });
   $('#fPlus').addEventListener('click', () => { curQty++; paintQty() });
@@ -278,7 +290,8 @@
   function paintBag() {
     $('#items').innerHTML = bag.length ? bag.map((l, i) => {
       const p = P.find(x => x.id === l.id), canMore = typeof p.stock !== 'number' || inBag(p.id) < p.stock;
-      return `<div class="li"><img src="${esc((p.fotos || [])[0] || '')}" alt="">
+      const ci = photoForColor(p, l.color);
+      return `<div class="li"><img src="${esc((p.fotos || [])[ci >= 0 ? ci : 0] || '')}" alt="">
         <div><b>${esc(p.nombre)}</b><span class="note">${l.color && (p.colores || []).length > 1 ? esc(l.color) + ' · ' : ''}${hasPrice(p) ? money(p.precio * l.qty) : 'Precio a consultar'}</span>
           <div class="qty"><button type="button" data-dec="${i}" aria-label="Quitar una">−</button><span>${l.qty}</span><button type="button" data-inc="${i}" aria-label="Agregar una" ${canMore ? '' : 'disabled'}>+</button></div></div>
         <button class="rm" type="button" data-rm="${i}">Quitar</button></div>`;
