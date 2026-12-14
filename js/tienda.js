@@ -58,7 +58,11 @@
     try {
       S = await getJSON('data/store.json');
       if (S.supabase && S.supabase.url && S.supabase.key) {
-        try { P = await fromSupabase(S.supabase) }
+        const sb = S.supabase;
+        // datos de la tienda guardados desde el panel (tabla «ajustes»)
+        const ajustes = fetch(`${sb.url.replace(/\/+$/, '')}/rest/v1/ajustes?select=datos&id=eq.1`, { headers: { apikey: sb.key } })
+          .then(r => r.ok ? r.json() : []).then(rows => { if (rows && rows[0] && rows[0].datos) Object.assign(S, rows[0].datos, { supabase: sb }) }).catch(() => {});
+        try { [P] = await Promise.all([fromSupabase(sb), ajustes]) }
         catch (e) { console.warn('No se pudo leer Supabase, uso data/products.json', e); P = (await getJSON('data/products.json')).productos || [] }
       } else P = (await getJSON('data/products.json')).productos || [];
       P = P.filter(x => x.activo !== false);

@@ -18,13 +18,12 @@ Sitio estático publicado con GitHub Pages, sin servidor ni base de datos.
 
 ## Cómo agregar o editar productos
 
-1. Entra a `admin.html` (el enlace de arriba).
-2. La primera vez, crea un token de GitHub (el panel explica cómo, paso a paso) y pégalo.
-3. Agrega, edita, oculta, ordena o elimina productos. Las fotos se reducen solas antes de subirse.
-4. En la pestaña **Tienda** cambia tu WhatsApp, textos, formas de pago, ciudades, categorías y preguntas frecuentes.
-5. Presiona **Publicar en la tienda**. En 1 o 2 minutos la página muestra los cambios.
+1. Entra a `admin.html` con tu **correo y contraseña de Supabase**.
+2. **Productos → + Agregar producto:** sube las fotos, escribe nombre, categoría, precio, descripción y colores, y presiona **Guardar producto**. Aparece en la tienda al instante.
+3. También puedes editar, ocultar, duplicar, ordenar (↑ ↓) o eliminar.
+4. **Tienda:** cambia WhatsApp, textos, formas de pago, sectores, categorías y preguntas frecuentes, y presiona **Guardar**.
 
-El token solo se guarda en tu navegador. Cualquiera puede abrir `admin.html`, pero sin tu token no puede cambiar nada.
+La configuración de permisos está en `supabase/configurar-panel.sql` (se ejecuta una sola vez).
 
 ## Productos en Supabase
 
@@ -41,7 +40,8 @@ La conexión está en `data/store.json` → `supabase` (URL del proyecto y clave
 | Archivo | Qué es |
 |---|---|
 | `index.html`, `css/tienda.css`, `js/tienda.js` | La tienda |
-| `admin.html`, `js/admin.js` | El panel de administración |
+| `admin.html`, `js/admin.js` | El panel de administración (Supabase) |
+| `supabase/configurar-panel.sql` | Permisos de la administradora |
 | `data/products.json` | Los productos (lo escribe el panel) |
 | `data/store.json` | Datos de la tienda (lo escribe el panel) |
 | `img/productos/` | Fotos de los productos |

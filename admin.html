@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Pinyon+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tienda.css?v=202612141757">
+<link rel="stylesheet" href="css/tienda.css?v=202612141934">
 <style>
 body{padding-bottom:110px}
 .abar{background:#fff;border-bottom:2px solid var(--blush);position:sticky;top:0;z-index:20}
@@ -76,6 +76,11 @@ dialog.ed::backdrop{background:rgb(61 37 48/.45)}
 .status.ok{background:#e3f5ec;color:var(--ok)}
 .status.bad{background:#fde6eb;color:var(--err)}
 .status:empty{display:none}
+.saverow{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:8px}
+.who{font-size:14px;color:var(--mute);font-weight:700}
+.uploading{display:grid;place-items:center;text-align:center;font-size:13px;font-weight:800;color:var(--rose);background:#fff;border:2px dashed var(--pink);border-radius:14px;aspect-ratio:4/5}
+.steps{background:var(--bg);border-radius:16px;padding:14px 18px;margin-top:16px}
+.steps ol{margin:6px 0 0;padding-left:20px}
 </style>
 </head>
 <body>
@@ -85,41 +90,28 @@ dialog.ed::backdrop{background:rgb(61 37 48/.45)}
     <button role="tab" aria-selected="true" data-tab="productos" type="button">Productos</button>
     <button role="tab" aria-selected="false" data-tab="tienda" type="button">Tienda</button>
   </div>
+  <span class="who" id="who"></span>
   <a class="sbtn" href="./" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Ver tienda ↗</a>
   <button class="sbtn" type="button" id="logout" hidden>Cerrar sesión</button>
 </div></header>
 
 <main class="wrap">
-  <!-- conexión -->
-  <section class="panel login" id="login">
+  <!-- inicio de sesión -->
+  <section class="panel login" id="login" hidden>
     <h2>Entrar al panel</h2>
-    <p class="muted">El panel guarda tus cambios en tu repositorio de GitHub. Para eso necesita una clave de acceso (token) que solo tú tienes.</p>
+    <p class="muted">Usa el correo y la contraseña de administradora que creaste en Supabase.</p>
     <form class="form" id="loginForm" novalidate>
-      <div class="g2">
-        <label class="field">Usuario de GitHub<input id="lOwner" autocomplete="username" required></label>
-        <label class="field">Repositorio<input id="lRepo" required></label>
-      </div>
-      <label class="field">Token de acceso<input id="lToken" type="password" autocomplete="current-password" required placeholder="github_pat_…"></label>
-      <div class="checks"><label><input type="checkbox" id="lRemember" checked> Recordar en este dispositivo</label></div>
+      <label class="field">Correo<input id="lEmail" type="email" autocomplete="username" required></label>
+      <label class="field">Contraseña<input id="lPass" type="password" autocomplete="current-password" required></label>
       <p class="err" id="lErr" role="alert"></p>
       <button class="btn" type="submit" id="lBtn">Entrar</button>
     </form>
-    <details class="help">
-      <summary>¿Cómo consigo mi token? (una sola vez)</summary>
-      <ol>
-        <li>Entra a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>.</li>
-        <li>En <b>Token name</b> escribe «Panel Scarlet» y elige una fecha de vencimiento (por ejemplo, 1 año).</li>
-        <li>En <b>Repository access</b> elige <b>Only select repositories</b> y marca <b>scarlet-bagstore</b>.</li>
-        <li>En <b>Permissions → Repository permissions</b>, busca <b>Contents</b> y elige <b>Read and write</b>.</li>
-        <li>Presiona <b>Generate token</b>, copia el código que empieza con <code>github_pat_</code> y pégalo aquí.</li>
-      </ol>
-      <p class="hint">Guárdalo como una contraseña: no lo compartas. Si lo pierdes, crea otro.</p>
-    </details>
   </section>
+  <div class="loading" id="boot">Cargando panel…</div>
 
   <!-- productos -->
   <section class="panel" id="tabProductos" hidden>
-    <div class="row" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
       <div><h2>Productos</h2><p class="muted" style="margin:0" id="pCount"></p></div>
       <button class="btn" type="button" id="newP">+ Agregar producto</button>
     </div>
@@ -129,8 +121,8 @@ dialog.ed::backdrop{background:rgb(61 37 48/.45)}
   <!-- tienda -->
   <section class="panel" id="tabTienda" hidden>
     <h2>Datos de la tienda</h2>
-    <p class="muted">Lo que escribas aquí aparece en la página.</p>
-    <form class="form" id="storeForm" style="margin-top:16px">
+    <p class="muted">Lo que escribas aquí aparece en la página cuando presionas «Guardar».</p>
+    <form class="form" id="storeForm" style="margin-top:16px" novalidate>
       <div class="g2">
         <label class="field">WhatsApp para pedidos<input id="sWhatsapp" inputmode="numeric" placeholder="18091234567"><span class="hint">Con el 1 delante (1 + 809, 829 u 849 + número), sin + ni espacios.</span></label>
         <label class="field">Instagram (sin @)<input id="sInstagram"></label>
@@ -144,58 +136,56 @@ dialog.ed::backdrop{background:rgb(61 37 48/.45)}
       <label class="field">Franja rosa de arriba<input id="sBarraSuperior"></label>
       <label class="field">Texto de envíos<textarea id="sEnvios"></textarea></label>
       <div class="g2">
-        <label class="field">Formas de pago<textarea id="sPagos" rows="4"></textarea><span class="hint">Una por línea.</span></label>
-        <label class="field">Sectores o zonas de entrega<textarea id="sCiudades" rows="4"></textarea><span class="hint">Una por línea.</span></label>
+        <label class="field">Formas de pago<textarea id="sPagos" rows="4"></textarea><span class="hint">Una por línea. Lo que va entre paréntesis se muestra como aclaración.</span></label>
+        <label class="field">Sectores de entrega<textarea id="sCiudades" rows="4"></textarea><span class="hint">Uno por línea.</span></label>
         <label class="field">Categorías<textarea id="sCategorias" rows="4"></textarea><span class="hint">Una por línea. Ordenan los filtros de la tienda.</span></label>
       </div>
       <div class="field">Preguntas frecuentes
         <div id="faqEd" style="display:grid;gap:10px;margin-top:6px"></div>
         <button class="sbtn" type="button" id="addFaq" style="justify-self:start;margin-top:4px">+ Agregar pregunta</button>
       </div>
+      <div class="saverow"><button class="btn" type="submit" id="saveStore">Guardar datos de la tienda</button><span class="muted" id="storeMsg" role="status"></span></div>
     </form>
   </section>
   <div class="status" id="status" role="status"></div>
 </main>
 
-<div class="pubbar" id="pubbar"><div class="wrap">
-  <span id="pubTxt">Tienes cambios sin publicar</span>
-  <div style="display:flex;gap:10px;flex-wrap:wrap">
-    <button class="btn soft" type="button" id="discard">Descartar</button>
-    <button class="btn" type="button" id="publish">Publicar en la tienda</button>
-  </div>
-</div></div>
-
 <dialog class="ed" id="ed" aria-labelledby="edTitle">
   <form id="edForm" novalidate>
     <div class="ed-h"><h2 id="edTitle">Producto</h2><button class="x" type="button" id="edClose" aria-label="Cerrar">×</button></div>
     <div class="ed-b form">
-      <label class="field">Nombre *<input id="eNombre" required maxlength="80"></label>
-      <div class="g2">
-        <label class="field">Categoría<input id="eCategoria" list="catList" placeholder="Ej.: Bandoleras"><datalist id="catList"></datalist></label>
-        <label class="field">Precio<input id="ePrecio" type="number" min="0" step="0.5" inputmode="decimal" placeholder="Vacío = «Consultar precio»"></label>
-        <label class="field">Precio antes<input id="ePrecioAntes" type="number" min="0" step="0.5" inputmode="decimal" placeholder="Solo si está en oferta"></label>
-        <label class="field">Stock<input id="eStock" type="number" min="0" step="1" inputmode="numeric" placeholder="Vacío = sin control"><span class="hint">0 = aparece como agotado.</span></label>
-      </div>
-      <label class="field">Descripción corta<textarea id="eDescripcion" maxlength="300"></textarea></label>
-      <div class="g2">
-        <label class="field">Detalles<textarea id="eDetalles" rows="4" placeholder="Medidas: 24 × 16 cm&#10;Material: …"></textarea><span class="hint">Uno por línea.</span></label>
-        <label class="field">Colores<textarea id="eColores" rows="4" placeholder="Negro&#10;Café"></textarea><span class="hint">Uno por línea. Con 2 o más, la clienta elige el color.</span></label>
-      </div>
-      <div class="field">Fotos <span class="hint">La primera es la principal; la segunda aparece al pasar el cursor. Se reducen automáticamente.</span>
+      <div class="field">Fotos <span class="hint">La primera es la principal. Se reducen solas antes de subirse.</span>
         <div class="photos" id="ePhotos"></div>
         <input type="file" id="eFile" accept="image/jpeg,image/png,image/webp" multiple hidden>
       </div>
-      <div class="checks">
-        <label><input type="checkbox" id="eActivo"> Visible en la tienda</label>
-        <label><input type="checkbox" id="eDestacado"> Destacado</label>
-        <label><input type="checkbox" id="eNuevo"> Etiqueta «Nuevo»</label>
+      <label class="field">Nombre *<input id="eNombre" required maxlength="80"></label>
+      <div class="g2">
+        <label class="field">Categoría<input id="eCategoria" list="catList" placeholder="Ej.: Bandoleras"><datalist id="catList"></datalist></label>
+        <label class="field">Precio<input id="ePrecio" type="number" min="0" step="1" inputmode="decimal" placeholder="Vacío = «Consultar precio»"></label>
       </div>
+      <label class="field">Descripción<textarea id="eDescripcion" maxlength="400" placeholder="Material, tamaño, para qué ocasión…"></textarea></label>
+      <label class="field">Colores<textarea id="eColores" rows="3" placeholder="Negro&#10;Café"></textarea><span class="hint">Uno por línea. Con 2 o más, la clienta elige el color.</span></label>
+      <details class="help">
+        <summary>Más opciones: oferta, stock, detalles y etiquetas</summary>
+        <div class="form" style="padding-bottom:14px">
+          <div class="g2">
+            <label class="field">Precio antes<input id="ePrecioAntes" type="number" min="0" step="1" inputmode="decimal" placeholder="Solo si está en oferta"></label>
+            <label class="field">Stock<input id="eStock" type="number" min="0" step="1" inputmode="numeric" placeholder="Vacío = sin control"><span class="hint">0 = aparece como agotado.</span></label>
+          </div>
+          <label class="field">Detalles<textarea id="eDetalles" rows="3" placeholder="Medidas: 24 × 16 cm&#10;Correa ajustable"></textarea><span class="hint">Uno por línea.</span></label>
+          <div class="checks">
+            <label><input type="checkbox" id="eDestacado"> Destacado</label>
+            <label><input type="checkbox" id="eNuevo"> Etiqueta «Nuevo»</label>
+          </div>
+        </div>
+      </details>
+      <div class="checks"><label><input type="checkbox" id="eActivo"> Visible en la tienda</label></div>
       <p class="err" id="eErr" role="alert"></p>
     </div>
-    <div class="ed-f"><button class="btn line" type="button" id="edCancel">Cancelar</button><button class="btn" type="submit">Guardar producto</button></div>
+    <div class="ed-f"><button class="btn line" type="button" id="edCancel">Cancelar</button><button class="btn" type="submit" id="edSave">Guardar producto</button></div>
   </form>
 </dialog>
 
-<script src="js/admin.js?v=202612141757"></script>
+<script src="js/admin.js?v=202612141934"></script>
 </body>
 </html>
