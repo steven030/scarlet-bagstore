@@ -164,17 +164,11 @@
         ${f ? `<img src="${esc(imgUrl(f))}" alt="" loading="lazy">` : '<span class="noimg"></span>'}
         <div><b>${esc(p.nombre)}</b>
           <div class="meta">${esc(p.categoria || 'Sin categoría')} · ${p.precio !== null && p.precio !== undefined ? money(p.precio) : 'Consultar precio'}${(p.colores || []).length ? ' · ' + esc(p.colores.join(', ')) : ''}${p.activo === false ? ' · Oculto' : ''}</div>
-          <div class="stockctl">
-            <span>Stock</span>
-            <button type="button" data-st="-1" data-i="${i}" aria-label="Restar una unidad de ${esc(p.nombre)}" ${!(p.stock > 0) ? 'disabled' : ''}>−</button>
-            <input type="number" min="0" step="1" inputmode="numeric" data-sti="${i}" value="${typeof p.stock === 'number' ? p.stock : ''}" placeholder="—" aria-label="Stock de ${esc(p.nombre)}">
-            <button type="button" data-st="1" data-i="${i}" aria-label="Sumar una unidad de ${esc(p.nombre)}">+</button>
-            <span class="stockmsg" data-stm="${i}">${stockLabel(p.stock)}</span>
-          </div></div>
+          ${stockCtl(p, i)}</div>
         <div class="acts">
           <button class="sbtn" type="button" data-act="up" data-i="${i}" aria-label="Subir" ${i === 0 ? 'disabled' : ''}>↑</button>
           <button class="sbtn" type="button" data-act="down" data-i="${i}" aria-label="Bajar" ${i === ps.length - 1 ? 'disabled' : ''}>↓</button>
-          <button class="sbtn ${p.stock === 0 ? '' : 'danger'}" type="button" data-act="out" data-i="${i}">${p.stock === 0 ? 'Hay stock' : 'Agotado'}</button>
+          <button class="sbtn ${p.stock === 0 ? '' : 'danger'}" type="button" data-act="out" data-i="${i}">${p.stock === 0 ? 'Hay stock' : (multiColor(p) ? 'Agotar todos' : 'Agotado')}</button>
           <button class="sbtn" type="button" data-act="vis" data-i="${i}">${p.activo === false ? 'Mostrar' : 'Ocultar'}</button>
           <button class="sbtn" type="button" data-act="dup" data-i="${i}">Duplicar</button>
           <button class="sbtn" type="button" data-act="edit" data-i="${i}">Editar</button>
@@ -182,6 +176,71 @@
         </div></div>`;
     }).join('') : '<p class="muted">Todavía no hay productos. Agrega el primero ♡</p>';
   }
+  const multiColor = p => (p.colores || []).length >= 2;
+  const colorMap = p => (p.stock_colores && typeof p.stock_colores === 'object') ? p.stock_colores : {};
+  // total a partir del stock de cada color: si algún color no tiene número, la cartera queda «sin control» (null)
+  function totalFrom(colores, map) {
+    const keys = colores.filter(c => typeof map[c] === 'number');
+    if (!keys.length || keys.length < colores.length) return keys.length ? null : undefined;
+    return keys.reduce((s, c) => s + map[c], 0);
+  }
+  function stockCtl(p, i) {
+    if (!multiColor(p)) return `<div class="stockctl">
+            <span>Stock</span>
+            <button type="button" data-st="-1" data-i="${i}" aria-label="Restar una unidad de ${esc(p.nombre)}" ${!(p.stock > 0) ? 'disabled' : ''}>−</button>
+            <input type="number" min="0" step="1" inputmode="numeric" data-sti="${i}" value="${typeof p.stock === 'number' ? p.stock : ''}" placeholder="—" aria-label="Stock de ${esc(p.nombre)}">
+            <button type="button" data-st="1" data-i="${i}" aria-label="Sumar una unidad de ${esc(p.nombre)}">+</button>
+            <span class="stockmsg" data-stm="${i}">${stockLabel(p.stock)}</span>
+          </div>`;
+    const m = colorMap(p);
+    return `<div class="stockctl percolor"><span>Stock por color</span>
+            ${p.colores.map(c => { const v = m[c]; return `<span class="cst${v === 0 ? ' cero' : ''}" data-cst-wrap="${i}" data-c="${esc(c)}"><em>${esc(c)}</em>
+              <button type="button" data-cs="-1" data-i="${i}" data-c="${esc(c)}" aria-label="Restar una unidad de ${esc(c)}" ${!(v > 0) ? 'disabled' : ''}>−</button>
+              <input type="number" min="0" step="1" inputmode="numeric" data-csi="${i}" data-c="${esc(c)}" value="${typeof v === 'number' ? v : ''}" placeholder="—" aria-label="Stock de ${esc(p.nombre)} en ${esc(c)}">
+              <button type="button" data-cs="1" data-i="${i}" data-c="${esc(c)}" aria-label="Sumar una unidad de ${esc(c)}">+</button></span>` }).join('')}
+            <span class="stockmsg" data-stm="${i}">${totalLabel(p)}</span>
+          </div>`;
+  }
+  function totalLabel(p) {
+    const m = colorMap(p), agot = (p.colores || []).filter(c => m[c] === 0);
+    const base = typeof p.stock === 'number' ? `Total: <b>${p.stock}</b>` : 'Total: sin control';
+    return base + (p.stock === 0 ? ' · <b class="agot">Agotado</b>' : agot.length ? ` · <b class="agot">Agotado en ${esc(agot.join(', '))}</b>` : '');
+  }
+  function setColorStockLocal(i, color, val) {
+    const p = productos[i], m = { ...colorMap(p) };
+    if (val === null) delete m[color]; else m[color] = val;
+    p.stock_colores = m;
+    const t = totalFrom(p.colores, m); p.stock = t === undefined ? null : t;
+    const wrap = [...document.querySelectorAll(`[data-cst-wrap="${i}"]`)].find(w => w.dataset.c === color);
+    wrap.querySelector('input').value = val === null ? '' : val;
+    wrap.querySelector('[data-cs="-1"]').disabled = !(val > 0);
+    wrap.classList.toggle('cero', val === 0);
+    const row = wrap.closest('.prow');
+    row.querySelector('[data-stm]').innerHTML = totalLabel(p) + ' <span class="muted">· guardando…</span>';
+    const out = row.querySelector('[data-act="out"]'); out.textContent = p.stock === 0 ? 'Hay stock' : 'Agotar todos'; out.classList.toggle('danger', p.stock !== 0);
+    clearTimeout(stockTimers[p.id]);
+    stockTimers[p.id] = setTimeout(() => saveStock(p), 600);
+  }
+  async function saveStock(p) {
+    try {
+      const body = multiColor(p) ? { stock_colores: colorMap(p), stock: p.stock } : { stock: p.stock };
+      mustAffect(await db(`${CFG.tabla}?id=eq.${p.id}`, { method: 'PATCH', body, prefer: 'return=representation' }));
+      const i = productos.indexOf(p), m = $(`[data-stm="${i}"]`);
+      if (m) m.innerHTML = (multiColor(p) ? totalLabel(p) : stockLabel(p.stock)) + ' <span class="ok">✓ guardado</span>';
+      paintCount();
+    } catch (e) { setStatus(friendly(e)); await loadProducts() }
+  }
+  $('#plist').addEventListener('click', e => {
+    const b = e.target.closest('[data-cs]'); if (!b) return;
+    e.stopImmediatePropagation();
+    const i = +b.dataset.i, c = b.dataset.c, cur = colorMap(productos[i])[c];
+    setColorStockLocal(i, c, Math.max(0, (typeof cur === 'number' ? cur : 0) + +b.dataset.cs));
+  }, true);
+  $('#plist').addEventListener('change', e => {
+    const inp = e.target.closest('[data-csi]'); if (!inp) return;
+    const v = inp.value.trim(); setColorStockLocal(+inp.dataset.csi, inp.dataset.c, v === '' ? null : Math.max(0, Math.floor(Number(v)) || 0));
+  });
+  $('#plist').addEventListener('keydown', e => { if (e.target.matches('[data-csi]') && e.key === 'Enter') { e.preventDefault(); e.target.blur() } });
   function stockLabel(s) { return s === 0 ? '<b class="agot">Agotado</b>' : typeof s === 'number' ? (s <= 3 ? `<b class="pocas">¡Quedan ${s}!</b>` : 'Disponible') : 'Sin control' }
   // guardar stock desde la lista (con − / + o escribiendo el número)
   const stockTimers = {};
@@ -193,13 +252,7 @@
     row.querySelector('[data-stm]').innerHTML = stockLabel(val) + ' <span class="muted">· guardando…</span>';
     const out = row.querySelector('[data-act="out"]'); out.textContent = val === 0 ? 'Hay stock' : 'Agotado'; out.classList.toggle('danger', val !== 0);
     clearTimeout(stockTimers[p.id]);
-    stockTimers[p.id] = setTimeout(async () => {
-      try {
-        mustAffect(await db(`${CFG.tabla}?id=eq.${p.id}`, { method: 'PATCH', body: { stock: p.stock }, prefer: 'return=representation' }));
-        const m = $(`[data-stm="${productos.indexOf(p)}"]`); if (m) m.innerHTML = stockLabel(p.stock) + ' <span class="ok">✓ guardado</span>';
-        paintCount();
-      } catch (e) { setStatus(friendly(e)); await loadProducts() }
-    }, 600);
+    stockTimers[p.id] = setTimeout(() => saveStock(p), 600);
   }
   function paintCount() {
     const ps = productos, agot = ps.filter(p => p.stock === 0).length, uds = ps.reduce((s, p) => s + (typeof p.stock === 'number' ? p.stock : 0), 0);
@@ -219,7 +272,7 @@
   $('#plist').addEventListener('keydown', e => { if (e.target.matches('[data-sti]') && e.key === 'Enter') { e.preventDefault(); e.target.blur() } });
   const unusedOwnPhotos = (paths, exceptId) => paths.filter(f => /^productos\//.test(f) && !productos.some(p => p.id !== exceptId && (p.fotos || []).includes(f)));
   function rowFrom(p) {
-    const keys = ['nombre', 'descripcion', 'categoria', 'precio', 'precio_antes', 'fotos', 'colores', 'detalles', 'stock', 'nuevo', 'destacado', 'activo', 'orden', 'color_fotos'];
+    const keys = ['nombre', 'descripcion', 'categoria', 'precio', 'precio_antes', 'fotos', 'colores', 'detalles', 'stock', 'nuevo', 'destacado', 'activo', 'orden', 'color_fotos', 'stock_colores'];
     const o = {}; keys.forEach(k => { if (k in p) o[k] = p[k] }); return o;
   }
 
@@ -237,6 +290,13 @@
           break;
         }
         case 'out': {
+          if (multiColor(p) && Object.keys(colorMap(p)).length) {
+            const agotar = p.stock !== 0, m = {};
+            p.colores.forEach(c => { if (agotar) m[c] = 0 });
+            mustAffect(await db(`${CFG.tabla}?id=eq.${p.id}`, { method: 'PATCH', body: { stock_colores: m, stock: agotar ? 0 : null }, prefer: 'return=representation' }));
+            setStatus(agotar ? `«${p.nombre}» quedó agotada en todos sus colores.` : `«${p.nombre}» vuelve a estar disponible en todos los colores (sin control de unidades). Usa + para poner cuántas hay de cada color.`, true);
+            break;
+          }
           if (p.stock === 0) { mustAffect(await db(`${CFG.tabla}?id=eq.${p.id}`, { method: 'PATCH', body: { stock: null }, prefer: 'return=representation' })); setStatus(`«${p.nombre}» vuelve a estar disponible. Si quieres controlar cuántas quedan, edítala y pon el stock.`, true) }
           else { mustAffect(await db(`${CFG.tabla}?id=eq.${p.id}`, { method: 'PATCH', body: { stock: 0 }, prefer: 'return=representation' })); setStatus(`«${p.nombre}» ahora dice «Agotado» en la tienda.`, true) }
           break;
@@ -259,7 +319,7 @@
 
   /* ---------- editor ---------- */
   const ed = $('#ed');
-  let edItem = null, edFotos = [], edNuevas = [], uploading = 0, edColorDe = {};   // edColorDe: foto → color
+  let edItem = null, edFotos = [], edNuevas = [], uploading = 0, edColorDe = {}, edStockCol = {};   // edColorDe: foto → color
   function openEditor(p) {
     edItem = p || null; edFotos = [...((p && p.fotos) || [])]; edNuevas = [];
     edColorDe = {}; Object.entries((p && p.color_fotos) || {}).forEach(([c, f]) => { if (f && !edColorDe[f]) edColorDe[f] = c });
@@ -271,12 +331,13 @@
     $('#ePrecio').value = p ? v(p.precio) : '';
     $('#ePrecioAntes').value = p ? v(p.precio_antes) : '';
     $('#eStock').value = p ? v(p.stock) : '';
+    edStockCol = { ...((p && p.stock_colores) || {}) };
     $('#eDescripcion').value = p ? v(p.descripcion) : '';
     $('#eColores').value = ((p && p.colores) || []).join('\n');
     $('#eDetalles').value = ((p && p.detalles) || []).join('\n');
     $('#eActivo').checked = !p || p.activo !== false; $('#eDestacado').checked = !!(p && p.destacado); $('#eNuevo').checked = !!(p && p.nuevo);
     $('#eErr').textContent = ''; $('#edSave').disabled = false;
-    paintPhotos(); ed.showModal(); (p ? $('#eNombre') : $('#ePhotos .drop')).focus();
+    paintPhotos(); paintColorStock(); ed.showModal(); (p ? $('#eNombre') : $('#ePhotos .drop')).focus();
   }
   function paintPhotos() {
     const cs = lines($('#eColores').value);
@@ -290,7 +351,25 @@
       + `<label class="drop" tabindex="0" role="button" aria-label="Agregar fotos">+ Agregar fotos<br><span class="hint">o arrástralas aquí</span></label>`;
   }
   $('#ePhotos').addEventListener('change', e => { const s = e.target.closest('[data-pc]'); if (s) { if (s.value) edColorDe[s.dataset.pc] = s.value; else delete edColorDe[s.dataset.pc] } });
-  let colT; $('#eColores').addEventListener('input', () => { clearTimeout(colT); colT = setTimeout(paintPhotos, 400) });
+  let colT; $('#eColores').addEventListener('input', () => { clearTimeout(colT); colT = setTimeout(() => { paintPhotos(); paintColorStock() }, 400) });
+  function paintColorStock() {
+    const cs = lines($('#eColores').value), box = $('#eColorStock');
+    box.hidden = cs.length < 2;
+    $('#eColorStockList').innerHTML = cs.map(c => `<label class="cst"><em>${esc(c)}</em><input type="number" min="0" step="1" inputmode="numeric" data-esc="${esc(c)}" value="${typeof edStockCol[c] === 'number' ? edStockCol[c] : ''}" placeholder="—"></label>`).join('');
+    syncMainStock();
+  }
+  function syncMainStock() {
+    const cs = lines($('#eColores').value), useCol = cs.length >= 2 && cs.some(c => typeof edStockCol[c] === 'number');
+    $('#eStock').disabled = useCol;
+    if (useCol) { const t = totalFrom(cs, edStockCol); $('#eStock').value = typeof t === 'number' ? t : ''; $('#eStock').placeholder = 'Se calcula por color' }
+    else $('#eStock').placeholder = 'Vacío = sin control';
+    $('#eStockHint').textContent = useCol ? 'Es la suma del stock de cada color.' : 'Con 0 aparece «Agotado» en la tienda.';
+  }
+  $('#eColorStockList').addEventListener('input', e => {
+    const inp = e.target.closest('[data-esc]'); if (!inp) return;
+    const v = inp.value.trim(); if (v === '') delete edStockCol[inp.dataset.esc]; else edStockCol[inp.dataset.esc] = Math.max(0, Math.floor(Number(v)) || 0);
+    syncMainStock();
+  });
   $('#ePhotos').addEventListener('click', e => {
     const m = e.target.closest('[data-pm]'), x = e.target.closest('[data-px]');
     if (m) { const i = +m.dataset.pm, j = i + +m.dataset.d;[edFotos[i], edFotos[j]] = [edFotos[j], edFotos[i]]; paintPhotos() }
@@ -320,6 +399,11 @@
     $('#edSave').disabled = uploading > 0;
   }
   const num = v => v === '' ? null : Math.max(0, Number(v));
+  function stockColores() {   // {color: unidades} solo para los colores actuales
+    const cs = lines($('#eColores').value), out = {};
+    if (cs.length >= 2) cs.forEach(c => { if (typeof edStockCol[c] === 'number') out[c] = edStockCol[c] });
+    return out;
+  }
   function colorFotos() {   // {color: foto} solo con colores que siguen en la lista
     const cs = lines($('#eColores').value), out = {};
     edFotos.forEach(f => { const c = edColorDe[f]; if (c && cs.includes(c) && !out[c]) out[c] = f });
@@ -337,9 +421,11 @@
       nombre, categoria: $('#eCategoria').value.trim() || null, precio, precio_antes: antes,
       descripcion: $('#eDescripcion').value.trim() || null, colores: lines($('#eColores').value), detalles: lines($('#eDetalles').value),
       fotos: edFotos, stock: stockV === '' ? null : Math.floor(Number(stockV)),
+      stock_colores: stockColores(),
       color_fotos: colorFotos(),
       nuevo: $('#eNuevo').checked, destacado: $('#eDestacado').checked, activo: $('#eActivo').checked
     };
+    if (Object.keys(row.stock_colores).length) { const t = totalFrom(row.colores, row.stock_colores); row.stock = t === undefined ? null : t }
     $('#edSave').disabled = true; $('#edSave').textContent = 'Guardando…'; $('#eErr').textContent = '';
     try {
       if (edItem) {

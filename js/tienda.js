@@ -49,6 +49,7 @@
       id: String(f.id), nombre: f.nombre || '', descripcion: f.descripcion || '', categoria: f.categoria || '',
       precio: num(f.precio), precioAntes: num(f.precio_antes),
       fotos: [...arr(f.fotos), ...arr(f.img)].map(foto),
+      stockColores: Object.fromEntries(Object.entries(f.stock_colores && typeof f.stock_colores === 'object' ? f.stock_colores : {}).filter(([, v]) => typeof v === 'number').map(([c, v]) => [c, Math.max(0, Math.floor(v))])),
       colorFotos: Object.fromEntries(Object.entries(f.color_fotos && typeof f.color_fotos === 'object' ? f.color_fotos : {}).filter(([, v]) => v).map(([c, v]) => [c, foto(v)])),
       colores: arr(f.colores), detalles: arr(f.detalles),
       stock: num(f.stock), nuevo: !!f.nuevo, destacado: !!f.destacado, activo: f.activo !== false
@@ -71,7 +72,7 @@
       $('#grid').innerHTML = '<p class="empty">No pudimos cargar las carteras. Recarga la página en un momento.</p>';
       return;
     }
-    bag = bag.filter(l => P.some(p => p.id === l.id));
+    bag = bag.filter(l => P.some(p => p.id === l.id) && !colorOut(P.find(p => p.id === l.id), l.color));
     paintStore(); paintChips(); paintGrid(); paintBag(); paintCount();
     openFromHash();
   }
@@ -141,6 +142,11 @@
   }
   const stockOut = p => p.stock === 0 ? 1 : 0;
   const inBag = id => bag.filter(l => l.id === id).reduce((s, l) => s + l.qty, 0);
+  const inBagColor = (id, c) => bag.filter(l => l.id === id && l.color === c).reduce((s, l) => s + l.qty, 0);
+  // stock por color: undefined = la cartera no usa stock por color; null = ese color sin control; número = unidades
+  const perColor = p => !!(p.stockColores && Object.keys(p.stockColores).length && (p.colores || []).length);
+  const colorStock = (p, c) => !perColor(p) ? undefined : (typeof p.stockColores[c] === 'number' ? p.stockColores[c] : null);
+  const colorOut = (p, c) => colorStock(p, c) === 0;
   function priceHtml(p) {
     if (!hasPrice(p)) return '<span class="price">Consultar precio</span>';
     return `<span class="price">${money(p.precio)}</span>` + (p.precioAntes > p.precio ? `<span class="old">${money(p.precioAntes)}</span>` : '');
@@ -202,7 +208,10 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape') fd.close() });
   }
   const isOpen = () => fd.hasAttribute('open');
-  function maxFor(p, color) { if (typeof p.stock !== 'number') return 99; return Math.max(0, p.stock - inBag(p.id)) }
+  function maxFor(p, color) {
+    if (perColor(p)) { const v = colorStock(p, color); return v === null ? 99 : Math.max(0, v - inBagColor(p.id, color)) }
+    if (typeof p.stock !== 'number') return 99; return Math.max(0, p.stock - inBag(p.id));
+  }
   // posición de la foto que corresponde a un color (asignada en el panel; si no hay ninguna asignada,
   // y hay tantas fotos como colores, el 1.er color usa la 1.ª foto, el 2.º la 2.ª, etc.)
   function photoForColor(p, color) {
@@ -213,7 +222,7 @@
   }
   function openFicha(id) {
     const p = P.find(x => x.id === id); if (!p) return;
-    cur = p; curColor = (p.colores || [])[0] || ''; curQty = 1;
+    cur = p; curColor = (p.colores || []).find(c => !colorOut(p, c)) || (p.colores || [])[0] || ''; curQty = 1;
     $('#fCat').textContent = p.categoria || '';
     $('#fTitle').textContent = p.nombre;
     $('#fPrices').innerHTML = priceHtml(p);
@@ -224,7 +233,7 @@
     $('#fThumbs').innerHTML = fotos.length > 1 ? fotos.map((f, i) => `<button type="button" data-i="${i}" aria-label="Foto ${i + 1}" aria-current="${i === 0}"><img src="${esc(f)}" alt=""></button>`).join('') : '';
     const cs = p.colores || [];
     $('#fColorsBox').hidden = !cs.length;
-    $('#fColors').innerHTML = cs.map((c, i) => `<button class="chip" type="button" role="radio" aria-checked="${i === 0}" aria-pressed="${i === 0}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+    $('#fColors').innerHTML = cs.map(c => { const on = c === curColor, o = colorOut(p, c); return `<button class="chip${o ? ' out' : ''}" type="button" role="radio" aria-checked="${on}" aria-pressed="${on}" data-c="${esc(c)}">${esc(c)}${o ? '<small> · agotado</small>' : ''}</button>` }).join('');
     showPhoto(Math.max(0, photoForColor(p, curColor)));
     paintQty();
     if (!isOpen()) fd.showModal();
@@ -238,18 +247,22 @@
     $('#fThumbs').querySelectorAll('button').forEach(b => b.setAttribute('aria-current', +b.dataset.i === i));
   }
   function paintQty() {
-    const max = maxFor(cur, curColor), out = cur.stock === 0 || max === 0;
+    const max = maxFor(cur, curColor), pc = perColor(cur), cs = colorStock(cur, curColor);
+    const agotado = pc ? cs === 0 : cur.stock === 0, out = agotado || max === 0;
     curQty = Math.min(Math.max(1, curQty), Math.max(1, max));
     $('#fQty').textContent = curQty;
     $('#fMinus').disabled = curQty <= 1; $('#fPlus').disabled = curQty >= max;
-    $('#fStock').textContent = cur.stock === 0 ? 'Agotado' : typeof cur.stock === 'number' ? (max ? `Disponibles: ${max}` : 'Ya tienes todas las disponibles en tu bolsa') : '';
+    const conLimite = pc ? typeof cs === 'number' : typeof cur.stock === 'number';
+    $('#fStock').textContent = agotado ? (pc ? `Agotado en ${curColor}` : 'Agotado')
+      : conLimite ? (max ? (pc ? `Disponibles en ${curColor}: ${max}` : `Disponibles: ${max}`) : 'Ya tienes todas las disponibles en tu bolsa') : '';
     $('#fAdd').disabled = out;
-    $('#fAdd').textContent = cur.stock === 0 ? 'Agotado' : 'Agregar a la bolsa';
+    $('#fAdd').textContent = agotado ? (pc ? `Agotado en ${curColor}` : 'Agotado') : 'Agregar a la bolsa';
   }
   $('#fThumbs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showPhoto(+b.dataset.i) });
   $('#fColors').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; curColor = b.dataset.c;
     $('#fColors').querySelectorAll('button').forEach(x => { const on = x === b; x.setAttribute('aria-checked', on); x.setAttribute('aria-pressed', on) });
+    curQty = 1; paintQty();
     const i = photoForColor(cur, curColor);
     if (i >= 0) { showPhoto(i); const t = $('#fThumbs').querySelector(`[data-i="${i}"]`); if (t && t.scrollIntoView) t.scrollIntoView({ block: 'nearest', inline: 'nearest' }) }
   });
@@ -269,9 +282,9 @@
 
   /* ---------- bolsa ---------- */
   function addToBag(p, color, qty) {
-    if (p.stock === 0) return;
-    const max = typeof p.stock === 'number' ? p.stock - inBag(p.id) : 99;
-    if (max <= 0) { toast('Ya tienes todas las unidades disponibles'); return }
+    if (p.stock === 0 || colorOut(p, color)) return;
+    const max = maxFor(p, color);
+    if (max <= 0) { toast('Ya tienes todas las unidades disponibles' + (perColor(p) ? ' en ' + color : '')); return }
     qty = Math.min(qty, max);
     const l = bag.find(x => x.id === p.id && x.color === color);
     if (l) l.qty += qty; else bag.push({ id: p.id, color, qty });
@@ -289,7 +302,7 @@
   }
   function paintBag() {
     $('#items').innerHTML = bag.length ? bag.map((l, i) => {
-      const p = P.find(x => x.id === l.id), canMore = typeof p.stock !== 'number' || inBag(p.id) < p.stock;
+      const p = P.find(x => x.id === l.id), canMore = maxFor(p, l.color) > 0;
       const ci = photoForColor(p, l.color);
       return `<div class="li"><img src="${esc((p.fotos || [])[ci >= 0 ? ci : 0] || '')}" alt="">
         <div><b>${esc(p.nombre)}</b><span class="note">${l.color && (p.colores || []).length > 1 ? esc(l.color) + ' · ' : ''}${hasPrice(p) ? money(p.precio * l.qty) : 'Precio a consultar'}</span>

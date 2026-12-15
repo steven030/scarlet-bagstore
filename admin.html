@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Pinyon+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tienda.css?v=202612142021">
+<link rel="stylesheet" href="css/tienda.css?v=202612142025">
 <style>
 body{padding-bottom:110px}
 .abar{background:#fff;border-bottom:2px solid var(--blush);position:sticky;top:0;z-index:20}
@@ -86,6 +86,14 @@ dialog.ed::backdrop{background:rgb(61 37 48/.45)}
 .stockctl input:focus{border-color:var(--rose);outline:none}
 .stockmsg{font-weight:700}.stockmsg .ok{color:var(--ok)}
 .pocas{color:var(--rose-d)}
+.stockctl.percolor{gap:8px 12px}
+.cst{display:inline-flex;align-items:center;gap:4px;background:#fff;border:2px solid var(--blush);border-radius:20px;padding:3px 6px 3px 12px}
+.cst em{font-style:normal;font-weight:800;margin-right:2px}
+.cst.cero{border-color:#f3b6c3;background:#fff5f7}.cst.cero em{color:var(--err);text-decoration:line-through}
+.cst button{width:30px;height:30px;font-size:16px}
+.cst input{width:52px;height:30px}
+.cstlist{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.cstlist .cst input{width:70px;height:36px;border-radius:12px;border:2px solid var(--pink);text-align:center;font-size:16px;font-weight:800}
 .saverow{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:8px}
 .who{font-size:14px;color:var(--mute);font-weight:700}
 .uploading{display:grid;place-items:center;text-align:center;font-size:13px;font-weight:800;color:var(--rose);background:#fff;border:2px dashed var(--pink);border-radius:14px;aspect-ratio:4/5}
@@ -172,10 +180,13 @@ dialog.ed::backdrop{background:rgb(61 37 48/.45)}
       <div class="g2">
         <label class="field">Categoría<input id="eCategoria" list="catList" placeholder="Ej.: Bandoleras"><datalist id="catList"></datalist></label>
         <label class="field">Precio<input id="ePrecio" type="number" min="0" step="1" inputmode="decimal" placeholder="Vacío = «Consultar precio»"></label>
-        <label class="field">Stock (unidades)<input id="eStock" type="number" min="0" step="1" inputmode="numeric" placeholder="Vacío = sin control"><span class="hint">Con 0 aparece «Agotado» en la tienda.</span></label>
+        <label class="field">Stock (unidades)<input id="eStock" type="number" min="0" step="1" inputmode="numeric" placeholder="Vacío = sin control"><span class="hint" id="eStockHint">Con 0 aparece «Agotado» en la tienda.</span></label>
       </div>
       <label class="field">Descripción<textarea id="eDescripcion" maxlength="400" placeholder="Material, tamaño, para qué ocasión…"></textarea></label>
       <label class="field">Colores<textarea id="eColores" rows="3" placeholder="Negro&#10;Café"></textarea><span class="hint">Uno por línea. Con 2 o más, la clienta elige el color.</span></label>
+      <div class="field" id="eColorStock" hidden>Stock por color <span class="hint">Cuántas unidades hay de cada color. Vacío = sin control. Con 0, ese color aparece agotado.</span>
+        <div class="cstlist" id="eColorStockList"></div>
+      </div>
       <details class="help">
         <summary>Más opciones: oferta, detalles y etiquetas</summary>
         <div class="form" style="padding-bottom:14px">
@@ -196,6 +207,6 @@ dialog.ed::backdrop{background:rgb(61 37 48/.45)}
   </form>
 </dialog>
 
-<script src="js/admin.js?v=202612142021"></script>
+<script src="js/admin.js?v=202612142025"></script>
 </body>
 </html>
