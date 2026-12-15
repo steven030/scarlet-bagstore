@@ -192,34 +192,76 @@
             <button type="button" data-st="1" data-i="${i}" aria-label="Sumar una unidad de ${esc(p.nombre)}">+</button>
             <span class="stockmsg" data-stm="${i}">${stockLabel(p.stock)}</span>
           </div>`;
-    const m = colorMap(p);
-    return `<div class="stockctl percolor"><span>Stock por color</span>
-            ${p.colores.map(c => { const v = m[c]; return `<span class="cst${v === 0 ? ' cero' : ''}" data-cst-wrap="${i}" data-c="${esc(c)}"><em>${esc(c)}</em>
-              <button type="button" data-cs="-1" data-i="${i}" data-c="${esc(c)}" aria-label="Restar una unidad de ${esc(c)}" ${!(v > 0) ? 'disabled' : ''}>−</button>
-              <input type="number" min="0" step="1" inputmode="numeric" data-csi="${i}" data-c="${esc(c)}" value="${typeof v === 'number' ? v : ''}" placeholder="—" aria-label="Stock de ${esc(p.nombre)} en ${esc(c)}">
-              <button type="button" data-cs="1" data-i="${i}" data-c="${esc(c)}" aria-label="Sumar una unidad de ${esc(c)}">+</button></span>` }).join('')}
+    const m = colorMap(p), sel = p.colores[0];
+    drafts[p.id] = { sel, map: { ...m } };
+    return `<div class="stockctl percolor" data-pci="${i}">
+            <label class="csel">Stock de <select data-csel="${i}" aria-label="Elegir color de ${esc(p.nombre)}">${p.colores.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select></label>
+            <span class="cstep">
+              <button type="button" data-cstep="-1" data-i="${i}" aria-label="Restar una unidad" ${!(m[sel] > 0) ? 'disabled' : ''}>−</button>
+              <input type="number" min="0" step="1" inputmode="numeric" data-cval="${i}" value="${typeof m[sel] === 'number' ? m[sel] : ''}" placeholder="—" aria-label="Unidades del color elegido">
+              <button type="button" data-cstep="1" data-i="${i}" aria-label="Sumar una unidad">+</button>
+            </span>
+            <button type="button" class="sbtn csave" data-csave="${i}" disabled>Guardar</button>
+            <div class="csum" data-csum="${i}">${colorSummary(p.colores, m)}</div>
             <span class="stockmsg" data-stm="${i}">${totalLabel(p)}</span>
           </div>`;
   }
+  const drafts = {};   // cambios de stock por color aún sin guardar, por producto
+  function colorSummary(colores, m) {
+    return colores.map(c => { const v = m[c]; const t = `${esc(c)}: <b>${typeof v === 'number' ? v : '—'}</b>`; return v === 0 ? `<span class="agot">${t}</span>` : t }).join(' · ');
+  }
+  function paintDraft(i, dirty) {
+    const p = productos[i], d = drafts[p.id], v = d.map[d.sel], box = $(`[data-pci="${i}"]`);
+    box.querySelector('[data-cval]').value = typeof v === 'number' ? v : '';
+    box.querySelector('[data-cstep="-1"]').disabled = !(v > 0);
+    box.querySelector('[data-csum]').innerHTML = colorSummary(p.colores, d.map);
+    box.querySelector('[data-csave]').disabled = !dirty;
+    box.classList.toggle('dirty', !!dirty);
+    if (dirty) box.querySelector('[data-stm]').innerHTML = '<span class="pocas">Cambios sin guardar</span>';
+  }
+  const isDirty = p => JSON.stringify(drafts[p.id].map) !== JSON.stringify(colorMap(p));
+  $('#plist').addEventListener('change', e => {
+    const sel = e.target.closest('[data-csel]');
+    if (sel) { const i = +sel.dataset.csel; drafts[productos[i].id].sel = sel.value; paintDraft(i, isDirty(productos[i])); }
+  });
+  $('#plist').addEventListener('input', e => {
+    const inp = e.target.closest('[data-cval]'); if (!inp) return;
+    const i = +inp.dataset.cval, d = drafts[productos[i].id], v = inp.value.trim();
+    if (v === '') delete d.map[d.sel]; else d.map[d.sel] = Math.max(0, Math.floor(Number(v)) || 0);
+    const box = $(`[data-pci="${i}"]`);
+    box.querySelector('[data-csum]').innerHTML = colorSummary(productos[i].colores, d.map);
+    box.querySelector('[data-cstep="-1"]').disabled = !(d.map[d.sel] > 0);
+    box.querySelector('[data-csave]').disabled = !isDirty(productos[i]); box.classList.toggle('dirty', isDirty(productos[i]));
+    box.querySelector('[data-stm]').innerHTML = isDirty(productos[i]) ? '<span class="pocas">Cambios sin guardar</span>' : totalLabel(productos[i]);
+  });
+  $('#plist').addEventListener('keydown', e => { if (e.target.matches('[data-cval]') && e.key === 'Enter') { e.preventDefault(); $(`[data-csave="${e.target.dataset.cval}"]`).click() } });
+  $('#plist').addEventListener('click', async e => {
+    const st = e.target.closest('[data-cstep]'), sv = e.target.closest('[data-csave]');
+    if (!st && !sv) return;
+    e.stopImmediatePropagation();
+    if (st) {
+      const i = +st.dataset.i, d = drafts[productos[i].id], cur = d.map[d.sel];
+      d.map[d.sel] = Math.max(0, (typeof cur === 'number' ? cur : 0) + +st.dataset.cstep);
+      paintDraft(i, isDirty(productos[i])); return;
+    }
+    const i = +sv.dataset.csave, p = productos[i], d = drafts[p.id];
+    sv.disabled = true; sv.textContent = 'Guardando…';
+    const map = {}; p.colores.forEach(c => { if (typeof d.map[c] === 'number') map[c] = d.map[c] });
+    const t = totalFrom(p.colores, map), total = t === undefined ? null : t;
+    try {
+      mustAffect(await db(`${CFG.tabla}?id=eq.${p.id}`, { method: 'PATCH', body: { stock_colores: map, stock: total }, prefer: 'return=representation' }));
+      p.stock_colores = map; p.stock = total; d.map = { ...map };
+      paintDraft(i, false);
+      $(`[data-stm="${i}"]`).innerHTML = totalLabel(p) + ' <span class="ok">✓ guardado</span>';
+      const out = sv.closest('.prow').querySelector('[data-act="out"]'); out.textContent = p.stock === 0 ? 'Hay stock' : 'Agotar todos'; out.classList.toggle('danger', p.stock !== 0);
+      paintCount();
+    } catch (err) { setStatus(friendly(err)); sv.disabled = false }
+    sv.textContent = 'Guardar';
+  }, true);
   function totalLabel(p) {
     const m = colorMap(p), agot = (p.colores || []).filter(c => m[c] === 0);
     const base = typeof p.stock === 'number' ? `Total: <b>${p.stock}</b>` : 'Total: sin control';
     return base + (p.stock === 0 ? ' · <b class="agot">Agotado</b>' : agot.length ? ` · <b class="agot">Agotado en ${esc(agot.join(', '))}</b>` : '');
-  }
-  function setColorStockLocal(i, color, val) {
-    const p = productos[i], m = { ...colorMap(p) };
-    if (val === null) delete m[color]; else m[color] = val;
-    p.stock_colores = m;
-    const t = totalFrom(p.colores, m); p.stock = t === undefined ? null : t;
-    const wrap = [...document.querySelectorAll(`[data-cst-wrap="${i}"]`)].find(w => w.dataset.c === color);
-    wrap.querySelector('input').value = val === null ? '' : val;
-    wrap.querySelector('[data-cs="-1"]').disabled = !(val > 0);
-    wrap.classList.toggle('cero', val === 0);
-    const row = wrap.closest('.prow');
-    row.querySelector('[data-stm]').innerHTML = totalLabel(p) + ' <span class="muted">· guardando…</span>';
-    const out = row.querySelector('[data-act="out"]'); out.textContent = p.stock === 0 ? 'Hay stock' : 'Agotar todos'; out.classList.toggle('danger', p.stock !== 0);
-    clearTimeout(stockTimers[p.id]);
-    stockTimers[p.id] = setTimeout(() => saveStock(p), 600);
   }
   async function saveStock(p) {
     try {
@@ -230,17 +272,6 @@
       paintCount();
     } catch (e) { setStatus(friendly(e)); await loadProducts() }
   }
-  $('#plist').addEventListener('click', e => {
-    const b = e.target.closest('[data-cs]'); if (!b) return;
-    e.stopImmediatePropagation();
-    const i = +b.dataset.i, c = b.dataset.c, cur = colorMap(productos[i])[c];
-    setColorStockLocal(i, c, Math.max(0, (typeof cur === 'number' ? cur : 0) + +b.dataset.cs));
-  }, true);
-  $('#plist').addEventListener('change', e => {
-    const inp = e.target.closest('[data-csi]'); if (!inp) return;
-    const v = inp.value.trim(); setColorStockLocal(+inp.dataset.csi, inp.dataset.c, v === '' ? null : Math.max(0, Math.floor(Number(v)) || 0));
-  });
-  $('#plist').addEventListener('keydown', e => { if (e.target.matches('[data-csi]') && e.key === 'Enter') { e.preventDefault(); e.target.blur() } });
   function stockLabel(s) { return s === 0 ? '<b class="agot">Agotado</b>' : typeof s === 'number' ? (s <= 3 ? `<b class="pocas">¡Quedan ${s}!</b>` : 'Disponible') : 'Sin control' }
   // guardar stock desde la lista (con − / + o escribiendo el número)
   const stockTimers = {};

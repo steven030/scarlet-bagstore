@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Pinyon+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tienda.css?v=202612142025">
+<link rel="stylesheet" href="css/tienda.css?v=202612142028">
 <style>
 body{padding-bottom:110px}
 .abar{background:#fff;border-bottom:2px solid var(--blush);position:sticky;top:0;z-index:20}
@@ -94,6 +94,13 @@ dialog.ed::backdrop{background:rgb(61 37 48/.45)}
 .cst input{width:52px;height:30px}
 .cstlist{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .cstlist .cst input{width:70px;height:36px;border-radius:12px;border:2px solid var(--pink);text-align:center;font-size:16px;font-weight:800}
+.csel{display:inline-flex;align-items:center;gap:6px}
+.csel select{min-height:36px;border-radius:12px;border:2px solid var(--pink);background:#fff;font-weight:800;font-size:15px;padding:0 10px}
+.cstep{display:inline-flex;align-items:center;gap:4px}
+.stockctl .csave{width:auto;height:36px;min-height:36px;padding:0 16px;border-radius:18px;font-size:14px;line-height:1}
+.csave:not(:disabled){background:var(--rose);border-color:var(--rose);color:#fff}
+.percolor.dirty .cstep input{border-color:var(--rose)}
+.csum{flex-basis:100%;font-weight:600;color:var(--mute);font-size:13px}
 .saverow{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:8px}
 .who{font-size:14px;color:var(--mute);font-weight:700}
 .uploading{display:grid;place-items:center;text-align:center;font-size:13px;font-weight:800;color:var(--rose);background:#fff;border:2px dashed var(--pink);border-radius:14px;aspect-ratio:4/5}
@@ -207,6 +214,6 @@ dialog.ed::backdrop{background:rgb(61 37 48/.45)}
   </form>
 </dialog>
 
-<script src="js/admin.js?v=202612142025"></script>
+<script src="js/admin.js?v=202612142028"></script>
 </body>
 </html>
