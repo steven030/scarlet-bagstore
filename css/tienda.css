@@ -1,5 +1,6 @@
 :root{--bg:#fff7f9;--blush:#ffe4ec;--pink:#f9c9d6;--rose:#d6336c;--rose-d:#a8204f;--ink:#3d2530;--mute:#7a5964;--ok:#1f7a4d;--err:#b3123e}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:90px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
 a{color:var(--ink)}a:hover{color:var(--rose)}

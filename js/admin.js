@@ -155,18 +155,25 @@
   }
   function paintList() {
     const ps = productos;
-    $('#pCount').textContent = ps.length + (ps.length === 1 ? ' producto' : ' productos') + ' · ' + ps.filter(p => p.activo !== false).length + ' visibles en la tienda';
+    const agot = ps.filter(p => p.stock === 0).length, uds = ps.reduce((s, p) => s + (typeof p.stock === 'number' ? p.stock : 0), 0);
+    $('#pCount').textContent = ps.length + (ps.length === 1 ? ' producto' : ' productos') + ' · ' + ps.filter(p => p.activo !== false).length + ' visibles'
+      + ' · ' + uds + (uds === 1 ? ' unidad' : ' unidades') + ' en stock' + (agot ? ' · ' + agot + (agot === 1 ? ' agotada' : ' agotadas') : '');
     $('#plist').innerHTML = ps.length ? ps.map((p, i) => {
       const f = (p.fotos || [])[0] || p.img;
       return `<div class="prow ${p.activo === false ? 'off' : ''}">
         ${f ? `<img src="${esc(imgUrl(f))}" alt="" loading="lazy">` : '<span class="noimg"></span>'}
         <div><b>${esc(p.nombre)}</b>
           <div class="meta">${esc(p.categoria || 'Sin categoría')} · ${p.precio !== null && p.precio !== undefined ? money(p.precio) : 'Consultar precio'}${(p.colores || []).length ? ' · ' + esc(p.colores.join(', ')) : ''}${p.activo === false ? ' · Oculto' : ''}</div>
-          <div class="meta">${p.stock === 0 ? '<b class="agot">AGOTADO</b>' : typeof p.stock === 'number' ? `Stock: <b>${p.stock}</b>` : 'Stock: sin control'}</div></div>
+          <div class="stockctl">
+            <span>Stock</span>
+            <button type="button" data-st="-1" data-i="${i}" aria-label="Restar una unidad de ${esc(p.nombre)}" ${!(p.stock > 0) ? 'disabled' : ''}>−</button>
+            <input type="number" min="0" step="1" inputmode="numeric" data-sti="${i}" value="${typeof p.stock === 'number' ? p.stock : ''}" placeholder="—" aria-label="Stock de ${esc(p.nombre)}">
+            <button type="button" data-st="1" data-i="${i}" aria-label="Sumar una unidad de ${esc(p.nombre)}">+</button>
+            <span class="stockmsg" data-stm="${i}">${stockLabel(p.stock)}</span>
+          </div></div>
         <div class="acts">
           <button class="sbtn" type="button" data-act="up" data-i="${i}" aria-label="Subir" ${i === 0 ? 'disabled' : ''}>↑</button>
           <button class="sbtn" type="button" data-act="down" data-i="${i}" aria-label="Bajar" ${i === ps.length - 1 ? 'disabled' : ''}>↓</button>
-          ${typeof p.stock === 'number' && p.stock > 0 ? `<button class="sbtn" type="button" data-act="sold" data-i="${i}">−1 vendida</button>` : ''}
           <button class="sbtn ${p.stock === 0 ? '' : 'danger'}" type="button" data-act="out" data-i="${i}">${p.stock === 0 ? 'Hay stock' : 'Agotado'}</button>
           <button class="sbtn" type="button" data-act="vis" data-i="${i}">${p.activo === false ? 'Mostrar' : 'Ocultar'}</button>
           <button class="sbtn" type="button" data-act="dup" data-i="${i}">Duplicar</button>
@@ -175,6 +182,41 @@
         </div></div>`;
     }).join('') : '<p class="muted">Todavía no hay productos. Agrega el primero ♡</p>';
   }
+  function stockLabel(s) { return s === 0 ? '<b class="agot">Agotado</b>' : typeof s === 'number' ? (s <= 3 ? `<b class="pocas">¡Quedan ${s}!</b>` : 'Disponible') : 'Sin control' }
+  // guardar stock desde la lista (con − / + o escribiendo el número)
+  const stockTimers = {};
+  function setStockLocal(i, val) {
+    const p = productos[i]; p.stock = val;
+    const row = $(`[data-sti="${i}"]`).closest('.prow');
+    $(`[data-sti="${i}"]`).value = val === null ? '' : val;
+    row.querySelector('[data-st="-1"]').disabled = !(val > 0);
+    row.querySelector('[data-stm]').innerHTML = stockLabel(val) + ' <span class="muted">· guardando…</span>';
+    const out = row.querySelector('[data-act="out"]'); out.textContent = val === 0 ? 'Hay stock' : 'Agotado'; out.classList.toggle('danger', val !== 0);
+    clearTimeout(stockTimers[p.id]);
+    stockTimers[p.id] = setTimeout(async () => {
+      try {
+        mustAffect(await db(`${CFG.tabla}?id=eq.${p.id}`, { method: 'PATCH', body: { stock: p.stock }, prefer: 'return=representation' }));
+        const m = $(`[data-stm="${productos.indexOf(p)}"]`); if (m) m.innerHTML = stockLabel(p.stock) + ' <span class="ok">✓ guardado</span>';
+        paintCount();
+      } catch (e) { setStatus(friendly(e)); await loadProducts() }
+    }, 600);
+  }
+  function paintCount() {
+    const ps = productos, agot = ps.filter(p => p.stock === 0).length, uds = ps.reduce((s, p) => s + (typeof p.stock === 'number' ? p.stock : 0), 0);
+    $('#pCount').textContent = ps.length + (ps.length === 1 ? ' producto' : ' productos') + ' · ' + ps.filter(p => p.activo !== false).length + ' visibles'
+      + ' · ' + uds + (uds === 1 ? ' unidad' : ' unidades') + ' en stock' + (agot ? ' · ' + agot + (agot === 1 ? ' agotada' : ' agotadas') : '');
+  }
+  $('#plist').addEventListener('click', e => {
+    const b = e.target.closest('[data-st]'); if (!b) return;
+    e.stopImmediatePropagation();
+    const i = +b.dataset.i, cur = productos[i].stock;
+    setStockLocal(i, Math.max(0, (typeof cur === 'number' ? cur : 0) + +b.dataset.st));
+  }, true);
+  $('#plist').addEventListener('change', e => {
+    const inp = e.target.closest('[data-sti]'); if (!inp) return;
+    const v = inp.value.trim(); setStockLocal(+inp.dataset.sti, v === '' ? null : Math.max(0, Math.floor(Number(v)) || 0));
+  });
+  $('#plist').addEventListener('keydown', e => { if (e.target.matches('[data-sti]') && e.key === 'Enter') { e.preventDefault(); e.target.blur() } });
   const unusedOwnPhotos = (paths, exceptId) => paths.filter(f => /^productos\//.test(f) && !productos.some(p => p.id !== exceptId && (p.fotos || []).includes(f)));
   function rowFrom(p) {
     const keys = ['nombre', 'descripcion', 'categoria', 'precio', 'precio_antes', 'fotos', 'colores', 'detalles', 'stock', 'nuevo', 'destacado', 'activo', 'orden', 'color_fotos'];
@@ -193,11 +235,6 @@
           const arr = [...productos], j = b.dataset.act === 'up' ? i - 1 : i + 1;[arr[i], arr[j]] = [arr[j], arr[i]];
           for (let k = 0; k < arr.length; k++) if (arr[k].orden !== k + 1) mustAffect(await db(`${CFG.tabla}?id=eq.${arr[k].id}`, { method: 'PATCH', body: { orden: k + 1 }, prefer: 'return=representation' }));
           break;
-        }
-        case 'sold': {
-          const n = Math.max(0, p.stock - 1);
-          mustAffect(await db(`${CFG.tabla}?id=eq.${p.id}`, { method: 'PATCH', body: { stock: n }, prefer: 'return=representation' }));
-          setStatus(n === 0 ? `«${p.nombre}» quedó AGOTADO en la tienda.` : `«${p.nombre}»: quedan ${n}.`, true); break;
         }
         case 'out': {
           if (p.stock === 0) { mustAffect(await db(`${CFG.tabla}?id=eq.${p.id}`, { method: 'PATCH', body: { stock: null }, prefer: 'return=representation' })); setStatus(`«${p.nombre}» vuelve a estar disponible. Si quieres controlar cuántas quedan, edítala y pon el stock.`, true) }
