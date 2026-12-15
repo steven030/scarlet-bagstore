@@ -164,7 +164,7 @@
     $('#grid').innerHTML = list.map(p => {
       const out = p.stock === 0, multi = (p.colores || []).length > 1, n = inBag(p.id);
       const f = p.fotos || [];
-      return `<article class="card">
+      return `<article class="card${out ? ' out' : ''}">
         <div style="position:relative">
           <button class="ph" type="button" data-open="${esc(p.id)}" aria-label="Ver ${esc(p.nombre)}">
             ${f[0] ? `<img src="${esc(f[0])}" alt="" loading="lazy">` : ''}${f[1] ? `<img class="alt" src="${esc(f[1])}" alt="" loading="lazy">` : ''}${badgesHtml(p)}

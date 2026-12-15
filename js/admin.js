@@ -161,10 +161,13 @@
       return `<div class="prow ${p.activo === false ? 'off' : ''}">
         ${f ? `<img src="${esc(imgUrl(f))}" alt="" loading="lazy">` : '<span class="noimg"></span>'}
         <div><b>${esc(p.nombre)}</b>
-          <div class="meta">${esc(p.categoria || 'Sin categoría')} · ${p.precio !== null && p.precio !== undefined ? money(p.precio) : 'Consultar precio'}${(p.colores || []).length ? ' · ' + esc(p.colores.join(', ')) : ''}${p.activo === false ? ' · Oculto' : ''}</div></div>
+          <div class="meta">${esc(p.categoria || 'Sin categoría')} · ${p.precio !== null && p.precio !== undefined ? money(p.precio) : 'Consultar precio'}${(p.colores || []).length ? ' · ' + esc(p.colores.join(', ')) : ''}${p.activo === false ? ' · Oculto' : ''}</div>
+          <div class="meta">${p.stock === 0 ? '<b class="agot">AGOTADO</b>' : typeof p.stock === 'number' ? `Stock: <b>${p.stock}</b>` : 'Stock: sin control'}</div></div>
         <div class="acts">
           <button class="sbtn" type="button" data-act="up" data-i="${i}" aria-label="Subir" ${i === 0 ? 'disabled' : ''}>↑</button>
           <button class="sbtn" type="button" data-act="down" data-i="${i}" aria-label="Bajar" ${i === ps.length - 1 ? 'disabled' : ''}>↓</button>
+          ${typeof p.stock === 'number' && p.stock > 0 ? `<button class="sbtn" type="button" data-act="sold" data-i="${i}">−1 vendida</button>` : ''}
+          <button class="sbtn ${p.stock === 0 ? '' : 'danger'}" type="button" data-act="out" data-i="${i}">${p.stock === 0 ? 'Hay stock' : 'Agotado'}</button>
           <button class="sbtn" type="button" data-act="vis" data-i="${i}">${p.activo === false ? 'Mostrar' : 'Ocultar'}</button>
           <button class="sbtn" type="button" data-act="dup" data-i="${i}">Duplicar</button>
           <button class="sbtn" type="button" data-act="edit" data-i="${i}">Editar</button>
@@ -189,6 +192,16 @@
         case 'up': case 'down': {
           const arr = [...productos], j = b.dataset.act === 'up' ? i - 1 : i + 1;[arr[i], arr[j]] = [arr[j], arr[i]];
           for (let k = 0; k < arr.length; k++) if (arr[k].orden !== k + 1) mustAffect(await db(`${CFG.tabla}?id=eq.${arr[k].id}`, { method: 'PATCH', body: { orden: k + 1 }, prefer: 'return=representation' }));
+          break;
+        }
+        case 'sold': {
+          const n = Math.max(0, p.stock - 1);
+          mustAffect(await db(`${CFG.tabla}?id=eq.${p.id}`, { method: 'PATCH', body: { stock: n }, prefer: 'return=representation' }));
+          setStatus(n === 0 ? `«${p.nombre}» quedó AGOTADO en la tienda.` : `«${p.nombre}»: quedan ${n}.`, true); break;
+        }
+        case 'out': {
+          if (p.stock === 0) { mustAffect(await db(`${CFG.tabla}?id=eq.${p.id}`, { method: 'PATCH', body: { stock: null }, prefer: 'return=representation' })); setStatus(`«${p.nombre}» vuelve a estar disponible. Si quieres controlar cuántas quedan, edítala y pon el stock.`, true) }
+          else { mustAffect(await db(`${CFG.tabla}?id=eq.${p.id}`, { method: 'PATCH', body: { stock: 0 }, prefer: 'return=representation' })); setStatus(`«${p.nombre}» ahora dice «Agotado» en la tienda.`, true) }
           break;
         }
         case 'vis': mustAffect(await db(`${CFG.tabla}?id=eq.${p.id}`, { method: 'PATCH', body: { activo: p.activo === false }, prefer: 'return=representation' })); break;

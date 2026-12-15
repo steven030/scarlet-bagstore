@@ -262,3 +262,7 @@ dialog.dlg-fb{position:fixed;top:0;bottom:0;left:0;right:0;margin:auto;z-index:6
 /* cambio de foto al elegir color */
 #fImg.swap{animation:swap .3s ease-out}
 @keyframes swap{from{opacity:.25}}
+
+/* carteras agotadas */
+.card.out .ph img{filter:grayscale(.55);opacity:.75}
+.card.out .info h3,.card.out .price{color:var(--mute)}
