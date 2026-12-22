@@ -35,6 +35,12 @@ La conexión está en `data/store.json` → `supabase` (URL del proyecto y clave
 - `activo = false` oculta un producto; `orden` define el orden en la tienda.
 - Si Supabase no responde, la tienda usa `data/products.json` como respaldo.
 
+## Páginas para Google
+
+Cada cartera tiene su propia página en `carteras/<nombre>/`. Las crea `node seo/generar.mjs` a partir de Supabase, junto con `sitemap.xml`, `robots.txt` y las partes de `index.html` marcadas con `<!-- seo:… -->`. **No las edites a mano.**
+GitHub las actualiza cada día; para hacerlo al momento: **Actions → Actualizar páginas → Run workflow**.
+Si cambias el nombre de una cartera, cambia también la dirección de su página.
+
 ## Archivos
 
 | Archivo | Qué es |

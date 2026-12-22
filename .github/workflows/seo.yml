@@ -1,0 +1,29 @@
+# Cada día vuelve a generar las páginas de las carteras con lo que haya en el panel.
+# También se puede ejecutar a mano: GitHub → Actions → Actualizar páginas → Run workflow.
+name: Actualizar páginas
+on:
+  schedule:
+    - cron: '17 9 * * *'   # 5:17 a. m. en Santo Domingo
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: seo
+jobs:
+  generar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node seo/generar.mjs
+      - name: Guardar y publicar si hubo cambios
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add index.html carteras sitemap.xml robots.txt
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Actualizar páginas de carteras'
+          git push
+          # los commits hechos con este token no publican GitHub Pages por sí solos
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
