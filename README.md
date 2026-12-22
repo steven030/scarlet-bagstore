@@ -1,10 +1,10 @@
 # Scarlet Bag Store ♡
 
 Tienda online de Scarlet Bag Store — *Glamour en cada detalle*.
-Sitio estático publicado con GitHub Pages, sin servidor ni base de datos.
+Sitio estático publicado en Cloudflare (Workers) desde la rama `main`; los productos están en Supabase.
 
-- **Tienda:** `https://steven030.github.io/scarlet-bagstore/`
-- **Panel para administrar:** `https://steven030.github.io/scarlet-bagstore/admin.html`
+- **Tienda:** `https://www.scarletbagstore.com/`
+- **Panel para administrar:** `https://www.scarletbagstore.com/admin`
 
 ## Qué tiene la tienda
 
