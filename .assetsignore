@@ -1,0 +1,13 @@
+# Archivos del repositorio que no forman parte de la tienda
+.git
+.github
+.wrangler
+.assetsignore
+.gitignore
+node_modules
+wrangler.jsonc
+CNAME
+README.md
+bump-version.sh
+seo
+supabase
