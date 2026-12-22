@@ -9,6 +9,9 @@
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) {} };
   const heart = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.3-9-8.5C1.6 8.4 3.5 5 6.8 5c2 0 3.6 1.2 4.4 2.6h1.6C13.6 6.2 15.2 5 17.2 5c3.3 0 5.2 3.4 3.8 6.5C19 15.7 12 20 12 20z"/></svg>';
 
+  // página propia de cada cartera (la lista la escribe seo/generar.mjs en index.html)
+  const pagina = p => { const s = (window.PAGINAS || {})[p.id]; return s ? 'carteras/' + s + '/' : '#producto-' + encodeURIComponent(p.id) };
+
   let S = {}, P = [];
   let bag = load('scarlet-bag-v2', []);          // [{id, color, qty}]
   let favs = load('scarlet-favs', {});
@@ -69,7 +72,7 @@
       } else P = (await getJSON('data/products.json')).productos || [];
       P = P.filter(x => x.activo !== false);
     } catch (e) {
-      $('#grid').innerHTML = '<p class="empty">No pudimos cargar las carteras. Recarga la página en un momento.</p>';
+      if (!$('#grid .card')) $('#grid').innerHTML = '<p class="empty">No pudimos cargar las carteras. Recarga la página en un momento.</p>';
       return;
     }
     bag = bag.filter(l => P.some(p => p.id === l.id) && !colorOut(P.find(p => p.id === l.id), l.color));
@@ -173,13 +176,13 @@
       return `<article class="card${out ? ' out' : ''}">
         <div style="position:relative">
           <button class="ph" type="button" data-open="${esc(p.id)}" aria-label="Ver ${esc(p.nombre)}">
-            ${f[0] ? `<img src="${esc(f[0])}" alt="" loading="lazy">` : ''}${f[1] ? `<img class="alt" src="${esc(f[1])}" alt="" loading="lazy">` : ''}${badgesHtml(p)}
+            ${f[0] ? `<img src="${esc(f[0])}" alt="${esc(p.nombre)}" loading="lazy">` : ''}${f[1] ? `<img class="alt" src="${esc(f[1])}" alt="" loading="lazy">` : ''}${badgesHtml(p)}
           </button>
           <button class="fav" type="button" data-fav="${esc(p.id)}" aria-pressed="${!!favs[p.id]}" aria-label="Guardar ${esc(p.nombre)} en favoritas">${heart}</button>
         </div>
         <div class="info">
           ${p.categoria ? `<span class="cat">${esc(p.categoria)}</span>` : ''}
-          <h3><button type="button" data-open="${esc(p.id)}">${esc(p.nombre)}</button></h3>
+          <h3><a href="${esc(pagina(p))}" data-open="${esc(p.id)}">${esc(p.nombre)}</a></h3>
           <div class="prices">${priceHtml(p)}</div>
         </div>
         ${out ? '<button class="btn" type="button" disabled>Agotado</button>'
@@ -197,7 +200,10 @@
       if (ui.favOnly) paintGrid();
     } else if (a) {
       const p = P.find(x => x.id === a.dataset.add); addToBag(p, (p.colores || [])[0] || '', 1);
-    } else if (o) openFicha(o.dataset.open);
+    } else if (o) {
+      if (o.tagName === 'A') { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault() }   // permite abrir en otra pestaña
+      openFicha(o.dataset.open);
+    }
   });
 
   /* ---------- ficha ---------- */
@@ -273,7 +279,7 @@
   fd.addEventListener('click', e => { if (e.target === fd) fd.close() });
   fd.addEventListener('close', () => { if (location.hash.startsWith('#producto-')) history.replaceState(null, '', location.pathname + location.search) });
   $('#fShare').addEventListener('click', async () => {
-    const url = location.origin + location.pathname + '#producto-' + cur.id;
+    const url = new URL(pagina(cur), location.origin + location.pathname).href;
     try { if (navigator.share) await navigator.share({ title: cur.nombre, url }); else { await navigator.clipboard.writeText(url); toast('Enlace copiado ♡') } }
     catch (e) { if (e.name !== 'AbortError') toast(url) }
   });
